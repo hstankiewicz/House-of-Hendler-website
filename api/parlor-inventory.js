@@ -1,4 +1,4 @@
-const { inventory } = require("../lib/parlor-inventory");
+const { inventory, EXIT_ZERO_ID } = require("../lib/parlor-inventory");
 module.exports = async function handler(req, res) {
   const origin = String(req.headers.origin || "");
   const allowed = !origin || ["https://houseofhendler.com", "https://www.houseofhendler.com"].includes(origin) || (process.env.VERCEL_ENV === "preview" && origin === `https://${process.env.VERCEL_URL}`);
@@ -9,6 +9,7 @@ module.exports = async function handler(req, res) {
   try {
     const secret = process.env.STRIPE_SECRET_KEY;
     if (!secret?.startsWith("sk_")) throw new Error("Inventory is unavailable.");
-    return res.status(200).json({ products: await inventory(secret) });
+    const { [EXIT_ZERO_ID]: collaboration, ...products } = await inventory(secret);
+    return res.status(200).json({ products, exitZeroAvailable: Boolean(collaboration?.available > 0) });
   } catch (error) { return res.status(503).json({ error: "We could not check inventory. Please try again." }); }
 };

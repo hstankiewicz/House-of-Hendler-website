@@ -766,3 +766,31 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
+
+/* Exit Zero collaboration and homepage collections */
+.exit-zero .hero-copy p { margin-bottom: 16px; }
+.exit-zero .hero-copy .exit-zero-price { font-weight: 600; color: var(--hoh-navy); }
+.exit-zero-photo img { width: 100%; height: auto; max-height: 720px; object-fit: contain; }
+.exit-zero-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 24px);
+  padding-bottom: clamp(32px, 5vw, 64px);
+}
+.exit-zero-gallery img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  background: var(--hoh-white);
+}
+.home-collections.product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-collections .product-card { display: flex; flex-direction: column; }
+.home-collections .info { display: flex; flex: 1; flex-direction: column; }
+.home-collections .info .btn { margin-top: auto; }
+
+@media (max-width: 650px) {
+  .home-collections.product-grid { grid-template-columns: 1fr; }
+}

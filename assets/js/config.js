@@ -10,9 +10,7 @@ window.SITE_CONFIG = {
 
   // Announcement bar (top of every page)
   announcement: [
-    "The Palm Bunny Collection Is Here",
-    "TIMELESS PIECES, THOUGHTFULLY COLLECTED.",
-    "Designed In Philadelphia",
+    "Meet Me at Exit Zero — Our First Limited-Edition Collaboration Is Here!",
   ],
 
   // Main shop link — used for hero CTAs
@@ -89,6 +87,14 @@ window.SITE_CONFIG = {
     {"id": "parlor-bamboo-chair", "name": "Bamboo Chair", "price": "$28.00", "unitAmount": 2800, "image": "assets/img/parlor-bamboo-chair.png", "alt": "Bamboo Chair needle minder from The Parlor by House of Hendler", "description": "Pull up a chair. A bamboo-inspired frame, pale pink seat, and patterned pink chinoiserie cushion bring the look of a collected sitting room to your canvas. A timeless furnishing in miniature.", "etsyUrl": "cart.html?add=parlor-bamboo-chair", "collection": "parlor", "inventoryQuantity": 8, "availability": "in_stock", "approved": true},
     {"id": "parlor-curio-cabinet", "name": "Curio Cabinet", "price": "$28.00", "unitAmount": 2800, "image": "assets/img/parlor-curio-cabinet.png", "alt": "Curio Cabinet needle minder from The Parlor by House of Hendler", "description": "A pink curio cabinet filled with blue-and-white porcelain, finished with gold detailing and a blue tassel. Inspired by the pieces we gather and display, this needle minder brings a collected room to your canvas.", "etsyUrl": "cart.html?add=parlor-curio-cabinet", "collection": "parlor", "inventoryQuantity": 40, "availability": "in_stock", "approved": true},
     {"id": "parlor-accent-lamp", "name": "Accent Lamp", "price": "$28.00", "unitAmount": 2800, "image": "assets/img/parlor-accent-lamp.png", "alt": "Accent Lamp needle minder from The Parlor by House of Hendler", "description": "A blue-and-white patterned shade, green trim, and a white decorative base give this accent lamp its traditional character. Gold detailing and a gold finial complete a thoughtfully appointed furnishing for your canvas.", "etsyUrl": "cart.html?add=parlor-accent-lamp", "collection": "parlor", "inventoryQuantity": 22, "availability": "in_stock", "approved": true},
+    {
+      id: "exit-zero",
+      name: "Exit Zero Needle Minder",
+      price: "$28.00",
+      image: "assets/img/exit-zero-front.png",
+      alt: "Exit Zero Cape May needle minder",
+      collection: "exit-zero",
+    },
   ],
 
   currentYear: new Date().getFullYear(),

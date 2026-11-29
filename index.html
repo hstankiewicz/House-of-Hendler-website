@@ -16,7 +16,7 @@
 
 <link rel="icon" href="assets/img/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=exit-zero">
 <!-- MailerLite Universal -->
 <script>
 (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
@@ -71,23 +71,31 @@ ml('account', '2588629');
 
 <main>
 
-<section class="hero">
+<section class="hero exit-zero" aria-labelledby="exit-zero-heading">
   <div class="hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">House of Hendler</span>
-      <h1>For your needlepoint, and everything around it.</h1>
-      <p style="font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-weight:500; color:var(--hoh-navy); white-space:nowrap;">A collected approach to the things you love.</p>
-      <a class="btn btn-pink" href="shop.html">Shop All Collections</a>
+      <span class="eyebrow">House of Hendler × Stitch by Stitch Cape May</span>
+      <h1 id="exit-zero-heading">Meet Me at Exit Zero.</h1>
+      <p>Our very first collaboration, inspired by a place so many of us hold close to our hearts.</p>
+      <p>Introducing our limited-edition Exit Zero Needle Minder — a little coastal nostalgia for your canvas and a keepsake from one of our favorite seaside towns.</p>
+      <p>Two small businesses. One special collaboration. A little piece of Cape May to take wherever you stitch.</p>
+      <p>Available in very limited quantities.</p>
+      <a class="btn btn-pink" href="exit-zero.html">Shop the Limited Edition</a>
     </div>
-    <div class="hero-media" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;aspect-ratio:1/1;overflow:hidden;"><img src="assets/img/hero-trio-porcelain.png" alt="Palm Bunny needle minders" style="width:100%;height:100%;object-fit:cover;grid-row:span 2;"><img src="assets/img/parlor-curio-cabinet.png" alt="The Parlor curio cabinet needle minder" style="width:100%;height:100%;object-fit:contain;background:white;min-height:0;"><img src="assets/img/tortoise-blonde.png" alt="Tortoise scallop thread organizer" style="width:100%;height:100%;object-fit:contain;background:white;min-height:0;"></div>
+    <div class="exit-zero-photo"><img src="assets/img/exit-zero-canvas.png" alt="Exit Zero needle minder on a Stitch by Stitch Cape May needlepoint canvas" width="1122" height="1402"></div>
+  </div>
+  <div class="container exit-zero-gallery" aria-label="Exit Zero product photographs">
+    <img src="assets/img/exit-zero-front.png" alt="Front of the green and gold Exit Zero Cape May needle minder" width="1086" height="1086" loading="lazy">
+    <img src="assets/img/exit-zero-packaging.png" alt="Exit Zero needle minder on its striped Stitch by Stitch and House of Hendler backing card" width="1122" height="1402" loading="lazy">
+    <img src="assets/img/exit-zero-back.png" alt="Gold back of the Exit Zero needle minder with its recessed magnet" width="1086" height="1448" loading="lazy">
   </div>
 </section>
 
 <section aria-label="Brand statement" style="background:var(--hoh-white); padding:clamp(64px,8vw,104px) 24px; text-align:center; border-top:1px solid var(--hoh-gold-soft); border-bottom:1px solid var(--hoh-gold-soft);">
-  <p style="max-width:900px; margin:0 auto; color:var(--hoh-navy); font-family:var(--font-display); font-size:clamp(30px,4vw,52px); font-style:italic; font-weight:400; line-height:1.25; letter-spacing:0.01em;">Consider your standards officially raised.</p>
+  <p style="max-width:900px; margin:0 auto; color:var(--hoh-navy); font-family:var(--font-display); font-size:clamp(30px,4vw,52px); font-style:italic; font-weight:400; line-height:1.25; letter-spacing:0.01em;">A collected approach to the things you love.</p>
 </section>
 
-<section class="section bg-white" id="collection"><div class="container"><div class="section-heading"><span class="eyebrow">House of Hendler</span><h2>Shop Our Collections</h2><div class="rule"></div></div><div class="product-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));"><article class="product-card"><a class="thumb" href="palm-bunny.html"><img src="assets/img/collection-marble.png" alt="The Palm Bunny Collection" loading="lazy" style="object-fit:contain;background:white;"></a><div class="info"><h3>The Palm Bunny Collection</h3><p>Our signature needle minders</p><a class="btn btn-pink" href="palm-bunny.html">Explore Collection</a></div></article><article class="product-card"><a class="thumb" href="parlor.html"><img src="assets/img/parlor-curio-cabinet.png" alt="The Parlor" loading="lazy" style="object-fit:contain;background:white;"></a><div class="info"><h3>The Parlor</h3><p>Furnish your canvas</p><a class="btn btn-pink" href="parlor.html">Explore Collection</a></div></article><article class="product-card"><a class="thumb" href="stitching-accessories.html"><img src="assets/img/tortoise-both.png" alt="Stitching Accessories" loading="lazy" style="object-fit:contain;background:white;"></a><div class="info"><h3>Stitching Accessories</h3><p>Thoughtfully collected essentials</p><a class="btn btn-pink" href="stitching-accessories.html">Explore Collection</a></div></article></div><div style="text-align:center;margin-top:28px;"><a class="btn btn-outline-navy" href="shop.html">Shop All Products</a></div></div></section>
+<section class="section bg-white" id="collection"><div class="container"><div class="section-heading"><span class="eyebrow">House of Hendler</span><h2>Shop Our Collections</h2><div class="rule"></div></div><div class="product-grid home-collections"><article class="product-card"><a class="thumb" href="palm-bunny.html"><img src="assets/img/collection-marble.png" alt="The Palm Bunny Collection" loading="lazy" style="object-fit:contain;background:white;"></a><div class="info"><h3>The Palm Bunny Collection</h3><p>Our signature needle minders</p><a class="btn btn-pink" href="palm-bunny.html">Explore Collection</a></div></article><article class="product-card"><a class="thumb" href="parlor.html"><img src="assets/img/parlor-curio-cabinet.png" alt="The Parlor" loading="lazy" style="object-fit:contain;background:white;"></a><div class="info"><h3>The Parlor</h3><p>Furnish your canvas</p><a class="btn btn-pink" href="parlor.html">Explore Collection</a></div></article><article class="product-card"><a class="thumb" href="stitching-accessories.html"><img src="assets/img/tortoise-both.png" alt="Stitching Accessories" loading="lazy" style="object-fit:contain;background:white;"></a><div class="info"><h3>Tortoise Thread Organizers</h3><p>Classic and blonde tortoise</p><a class="btn btn-pink" href="stitching-accessories.html">Explore Collection</a></div></article></div><div style="text-align:center;margin-top:28px;"><a class="btn btn-outline-navy" href="shop.html">Shop All Products</a></div></div></section>
 
 <section class="split" aria-labelledby="quality-heading" style="background:var(--hoh-cream); border-top:1px solid var(--hoh-gold-soft); border-bottom:1px solid var(--hoh-gold-soft);">
   <div class="split-media split-media-square">
@@ -220,7 +228,7 @@ ml('account', '2588629');
   </div>
 </footer>
 
-<script src="assets/js/config.js?v=20261008"></script>
+<script src="assets/js/config.js?v=exit-zero"></script>
 <script src="assets/js/main.js?v=20261008"></script>
 <script src="assets/js/shop-navigation.js"></script>
 </body>

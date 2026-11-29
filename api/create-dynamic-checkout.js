@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 
 const PRODUCTS = {
+  "exit-zero": { name: "Exit Zero Needle Minder", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
   "parlor-lantern-green": { name: "The Parlor — Chinoiserie Lantern — Green", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
   "parlor-lantern-navy": { name: "The Parlor — Chinoiserie Lantern — Navy", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
   "parlor-lantern-pink": { name: "The Parlor — Chinoiserie Lantern — Pink", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
@@ -53,7 +54,7 @@ function normalizeItems(rawItems) {
     const productId = String(item?.productId || "");
     const quantity = Number(item?.quantity);
     const product = PRODUCTS[productId];
-    if (!product || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
+    if (!Object.hasOwn(PRODUCTS, productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return;
     merged.set(productId, (merged.get(productId) || 0) + quantity);
   });
   return [...merged.entries()].map(([productId, quantity]) => ({ productId, quantity, product: PRODUCTS[productId] }));
@@ -92,7 +93,7 @@ module.exports = async function handler(req, res) {
     const items = normalizeItems(req.body?.items);
     if (!items.length) return json(res, 400, { error: "Your cart is empty." });
 
-    const parlorItems = items.filter(item => item.product.limitedInventory);
+    const limitedItems = items.filter(item => item.product.limitedInventory);
     const { count, weightOz } = shippingWeight(items);
     const orderReference = newOrderReference();
     const params = new URLSearchParams();
@@ -108,9 +109,9 @@ module.exports = async function handler(req, res) {
     params.set("metadata[shipping_weight_oz]", String(weightOz));
     params.set("metadata[order_reference]", orderReference);
 
-    if (parlorItems.length) {
-      params.set("expires_at", String(Math.floor(Date.now() / 1000) + 1800));
-      params.set("metadata[parlor_items]", JSON.stringify(parlorItems.map(({productId, quantity}) => ({productId, quantity}))));
+    if (limitedItems.length) {
+      params.set("expires_at", String(Math.floor(Date.now() / 1000) + 1860));
+      params.set("metadata[parlor_items]", JSON.stringify(limitedItems.map(({productId, quantity}) => ({productId, quantity}))));
 
     }
     items.forEach((item, index) => {
@@ -122,10 +123,10 @@ module.exports = async function handler(req, res) {
 
     // Reserve all selected website variants atomically before contacting Stripe.
     const inventoryStore = require("../lib/parlor-inventory");
-    const reservationId = parlorItems.length ? crypto.randomUUID() : null;
+    const reservationId = limitedItems.length ? crypto.randomUUID() : null;
     if (reservationId) {
-      try { await inventoryStore.reconcile(secret); await inventoryStore.reserve(reservationId, parlorItems); }
-      catch (error) { return json(res, error.code === "OUT_OF_STOCK" ? 409 : 503, { error: error.code === "OUT_OF_STOCK" ? "A selected Parlor item has insufficient stock. Please update your cart." : "Stock reservations are temporarily unavailable. Please try again later." }); }
+      try { await inventoryStore.reconcile(secret); await inventoryStore.reserve(reservationId, limitedItems); }
+      catch (error) { return json(res, error.code === "OUT_OF_STOCK" ? 409 : 503, { error: error.code === "OUT_OF_STOCK" ? "A selected item has insufficient stock. Please update your cart." : "Stock reservations are temporarily unavailable. Please try again later." }); }
       params.set("metadata[parlor_reservation_id]", reservationId);
     }
     const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -140,6 +141,10 @@ module.exports = async function handler(req, res) {
 
     const session = await stripeResponse.json();
     if (!stripeResponse.ok || !session.client_secret || !session.id) {
+      // A definitive Stripe rejection cannot be paid, so restore the reservation.
+      if (reservationId && stripeResponse.status >= 400 && stripeResponse.status < 500) {
+        await inventoryStore.release(reservationId);
+      }
       console.error("Stripe dynamic checkout error", session?.error?.message || session);
       return json(res, 500, { error: session?.error?.message || "Unable to start checkout." });
     }
