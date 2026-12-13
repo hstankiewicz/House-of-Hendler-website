@@ -23,6 +23,10 @@
     const url = new URL(window.location.href);
     const id = url.searchParams.get("add");
     if (!id || !product(id)) return;
+    if (product(id).availability === "sold_out") {
+      window.location.replace("shop.html#parlor");
+      return;
+    }
     const cart = loadCart();
     cart[id] = Math.min(99, Number(cart[id] || 0) + 1);
     saveCart(cart);

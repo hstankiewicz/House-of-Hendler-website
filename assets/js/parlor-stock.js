@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const image = card.querySelector('img'), button = card.querySelector('[data-parlor-buy]');
     image.src = product.image; image.alt = product.name;
     button.href = `cart.html?add=${encodeURIComponent(id)}`;
-    const available = stock?.[id]?.available;
+    const available = product.availability === 'sold_out' ? 0 : stock?.[id]?.available;
     card.querySelector('[data-parlor-availability]').textContent = available === 0 ? 'Sold out.' : '';
     button.textContent = available === 0 ? 'Sold Out' : 'Add to Cart';
     if (available === 0) { button.removeAttribute('href'); button.setAttribute('aria-disabled','true'); }
