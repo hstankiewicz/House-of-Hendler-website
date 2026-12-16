@@ -1,0 +1,62 @@
+'use strict';
+const {createCipheriv,randomBytes}=require('node:crypto');
+const {createAttempt,validState,exchangeCode}=require('../lib/etsy-oauth');
+const ORIGIN='https://house-of-hendler-website.vercel.app';
+const REDIRECT=ORIGIN+'/api/etsy-connect';
+const COOKIE='__Host-hoh_etsy_state';
+const PREFIX='hoh:etsy:authorization:v1:';
+function cookie(state,maxAge=600){return COOKIE+'='+state+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+maxAge}
+function readCookie(req){return (req.headers.cookie||'').match(new RegExp('(?:^|; )'+COOKIE+'=([A-Za-z0-9_-]+)(?:;|$)'))?.[1]}
+function encrypt(value,encodedKey){
+ const key=Buffer.from(encodedKey||'','base64url');if(key.length!==32)throw new Error('Encryption not configured');
+ const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);
+ const encoded=Buffer.concat([cipher.update(JSON.stringify(value),'utf8'),cipher.final()]);
+ return [iv,cipher.getAuthTag(),encoded].map(b=>b.toString('base64url')).join('.');
+}
+async function redis(args){
+ const u=process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL;
+ const t=process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN;
+ if(!u||!t)throw new Error('Storage not configured');
+ const r=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(10000)});
+ const b=await r.json();if(!r.ok||b.error)throw new Error('Storage unavailable');return b.result;
+}
+async function checkShop(tokens,apiKey,secret,expected,fetcher=fetch){
+ const id=tokens.accessToken.match(/^([1-9][0-9]*)\./)?.[1];
+ if(!id)throw new Error('Invalid authorized account');
+ const r=await fetcher('https://api.etsy.com/v3/application/users/'+id+'/shops',{headers:{'x-api-key':apiKey+':'+secret},signal:AbortSignal.timeout(10000)});
+ if(!r.ok)throw new Error('Unable to verify Etsy shop');
+ const shop=await r.json();
+ if(!shop.shop_id||String(shop.user_id)!==id||typeof shop.shop_name!=='string'||shop.shop_name.toLowerCase()!==expected.toLowerCase())throw new Error('This is not the House of Hendler shop');
+ return {shopId:String(shop.shop_id),userId:id,shopName:shop.shop_name};
+}
+function response(res,code,content){res.status(code).setHeader('Content-Type','text/html; charset=utf-8');res.end('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>House of Hendler | Etsy connection</title></head><body style="font-family:system-ui;max-width:42rem;margin:4rem auto;padding:1rem"><h1>House of Hendler</h1>'+content+'</body></html>')}
+async function handler(req,res){
+ res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+ const key=process.env.ETSY_API_KEY,secret=process.env.ETSY_SHARED_SECRET,enc=process.env.ETSY_TOKEN_ENCRYPTION_KEY;
+ if(process.env.VERCEL_ENV!=='production'||!key||!secret||!enc||Buffer.from(enc,'base64url').length!==32)return response(res,503,'<p>Connection is not configured for this deployment.</p>');
+ try{
+  const url=new URL(req.url,ORIGIN);
+  if(req.method==='GET'&&(url.searchParams.has('code')||url.searchParams.has('error'))){
+   const state=url.searchParams.get('state'),browserState=readCookie(req);
+   res.setHeader('Set-Cookie',cookie('',0));
+   if(!state||!validState(browserState,state))return response(res,400,'<p>Authorization session expired or did not match. Please start again.</p>');
+   const raw=await redis(['GETDEL',PREFIX+'attempt:'+state]);
+   if(!raw)return response(res,400,'<p>Authorization attempt expired or was already used.</p>');
+   if(url.searchParams.has('error'))return response(res,400,'<p>Etsy authorization was declined. No inventory was changed.</p>');
+   const tokens=await exchangeCode({clientId:key,code:url.searchParams.get('code'),state,attempt:JSON.parse(raw)});
+   const shop=await checkShop(tokens,key,secret,'HouseofHendler');
+   const stored=await redis(['SET',PREFIX+'tokens',encrypt({...tokens,...shop},enc),'NX']);
+   if(stored!=='OK')return response(res,409,'<p>The Etsy shop is already connected. No credentials were overwritten.</p>');
+   return response(res,200,'<p>Etsy shop verified and connected successfully.</p><p>Automatic inventory updates are still disabled.</p>');
+  }
+  if(req.method==='GET')return response(res,200,'<p>Authorize your private inventory integration. No listing quantities will be changed during connection.</p><form method="post"><button type="submit">Connect Etsy shop</button></form>');
+  if(req.method!=='POST'||req.headers.origin!==ORIGIN)return response(res,403,'<p>Invalid request.</p>');
+  if(await redis(['EXISTS',PREFIX+'tokens']))return response(res,409,'<p>Etsy is already connected.</p>');
+  // A short global limit prevents repeated anonymous initiations.
+  if(await redis(['SET',PREFIX+'rate','1','NX','EX',10])!=='OK')return response(res,429,'<p>Please wait briefly before starting another connection.</p>');
+  const attempt=createAttempt(key,REDIRECT);
+  await redis(['SET',PREFIX+'attempt:'+attempt.state,JSON.stringify(attempt),'EX',600]);
+  res.setHeader('Set-Cookie',cookie(attempt.state));res.status(303).setHeader('Location',attempt.url);res.end();
+ } catch { return response(res,502,'<p>Unable to connect to Etsy safely. No inventory was changed. Please retry or review the configuration.</p>'); }
+}
+module.exports=handler;module.exports.checkShop=checkShop;module.exports.encrypt=encrypt;
