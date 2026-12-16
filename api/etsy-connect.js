@@ -25,7 +25,7 @@ async function checkShop(tokens,apiKey,secret,expected,fetcher=fetch){
  const id=tokens.accessToken.match(/^([1-9][0-9]*)\./)?.[1];
  if(!id)throw new Error('Invalid authorized account');
  const r=await fetcher('https://api.etsy.com/v3/application/users/'+id+'/shops',{headers:{'x-api-key':apiKey+':'+secret},signal:AbortSignal.timeout(10000)});
- if(!r.ok)throw new Error('Unable to verify Etsy shop');
+ if(!r.ok){console.warn('Etsy shop verification HTTP status',r.status);throw new Error('Unable to verify Etsy shop');}
  const shop=await r.json();
  if(!shop.shop_id||String(shop.user_id)!==id||typeof shop.shop_name!=='string'||shop.shop_name.toLowerCase()!==expected.toLowerCase())throw new Error('This is not the House of Hendler shop');
  return {shopId:String(shop.shop_id),userId:id,shopName:shop.shop_name};
@@ -35,17 +35,22 @@ async function handler(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
  const key=process.env.ETSY_API_KEY,secret=process.env.ETSY_SHARED_SECRET,enc=process.env.ETSY_TOKEN_ENCRYPTION_KEY;
  if(process.env.VERCEL_ENV!=='production'||!key||!secret||!enc||Buffer.from(enc,'base64url').length!==32)return response(res,503,'<p>Connection is not configured for this deployment.</p>');
+ let stage='request initialization';
  try{
   const url=new URL(req.url,ORIGIN);
   if(req.method==='GET'&&(url.searchParams.has('code')||url.searchParams.has('error'))){
    const state=url.searchParams.get('state'),browserState=readCookie(req);
    res.setHeader('Set-Cookie',cookie('',0));
    if(!state||!validState(browserState,state))return response(res,400,'<p>Authorization session expired or did not match. Please start again.</p>');
-   const raw=await redis(['GETDEL',PREFIX+'attempt:'+state]);
+   stage='authorization session lookup';
+   const raw=await redis(['EVAL',"local v=redis.call('GET',KEYS[1]); if v then redis.call('DEL',KEYS[1]) end; return v",1,PREFIX+'attempt:'+state]);
    if(!raw)return response(res,400,'<p>Authorization attempt expired or was already used.</p>');
    if(url.searchParams.has('error'))return response(res,400,'<p>Etsy authorization was declined. No inventory was changed.</p>');
-   const tokens=await exchangeCode({clientId:key,code:url.searchParams.get('code'),state,attempt:JSON.parse(raw)});
+   stage='Etsy token exchange';
+   const tokens=await exchangeCode({clientId:key,code:url.searchParams.get('code'),state,attempt:typeof raw==='string'?JSON.parse(raw):raw});
+   stage='Etsy shop identity verification';
    const shop=await checkShop(tokens,key,secret,'HouseofHendler');
+   stage='encrypted token storage';
    const stored=await redis(['SET',PREFIX+'tokens',encrypt({...tokens,...shop},enc),'NX']);
    if(stored!=='OK')return response(res,409,'<p>The Etsy shop is already connected. No credentials were overwritten.</p>');
    return response(res,200,'<p>Etsy shop verified and connected successfully.</p><p>Automatic inventory updates are still disabled.</p>');
@@ -62,6 +67,6 @@ async function handler(req,res){
   const attempt=createAttempt(key,REDIRECT);
   await redis(['SET',PREFIX+'attempt:'+attempt.state,JSON.stringify(attempt),'EX',600]);
   res.setHeader('Set-Cookie',[cookie(attempt.state),START_COOKIE+'=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);res.status(303).setHeader('Location',attempt.url);res.end();
- } catch { return response(res,502,'<p>Unable to connect to Etsy safely. No inventory was changed. Please retry or review the configuration.</p>'); }
+ } catch (error) { console.warn('Etsy connection failed at stage:',stage); return response(res,502,'<p>Unable to connect to Etsy safely during '+stage+'. No inventory was changed.</p><p>Return to the connection page to retry.</p>'); }
 }
 module.exports=handler;module.exports.checkShop=checkShop;module.exports.encrypt=encrypt;
