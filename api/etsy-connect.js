@@ -24,7 +24,7 @@ async function redis(args){
 async function checkShop(tokens,apiKey,secret,expected,fetcher=fetch){
  const id=tokens.accessToken.match(/^([1-9][0-9]*)\./)?.[1];
  if(!id)throw new Error('Invalid authorized account');
- const r=await fetcher('https://api.etsy.com/v3/application/users/'+id+'/shops',{headers:{'x-api-key':apiKey+':'+secret},signal:AbortSignal.timeout(10000)});
+ const r=await fetcher('https://api.etsy.com/v3/application/users/'+id+'/shops',{headers:{'x-api-key':apiKey+':'+secret,Authorization:'Bearer '+tokens.accessToken},signal:AbortSignal.timeout(10000)});
  if(!r.ok){console.warn('Etsy shop verification HTTP status',r.status);throw new Error('Unable to verify Etsy shop');}
  const shop=await r.json();
  if(!shop.shop_id||String(shop.user_id)!==id||typeof shop.shop_name!=='string'||shop.shop_name.toLowerCase()!==expected.toLowerCase())throw new Error('This is not the House of Hendler shop');
