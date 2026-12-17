@@ -76,6 +76,8 @@ window.SITE_CONFIG = {
       alt: "House of Hendler Blonde and Classic Tortoise scalloped acrylic thread organizers side by side",
       etsyUrl: "cart.html?add=tortoise-classic",
       collection: "stitching-accessories",
+      inventoryQuantity: 0,
+      availability: "sold_out",
     },
 
     {"id": "parlor-lantern-green", "name": "Chinoiserie Lantern — Green", "price": "$28.00", "unitAmount": 2800, "image": "assets/img/parlor-lantern-green.png", "alt": "Lantern — Green needle minder from The Parlor by House of Hendler", "description": "Rich green enamel, polished gold detailing, and a pagoda-inspired roof bring a classic chinoiserie accent to your canvas. The candle motif and bell details make this lantern a considered addition to The Parlor.", "etsyUrl": "cart.html?add=parlor-lantern-green", "collection": "parlor", "inventoryQuantity": 24, "availability": "in_stock", "approved": true},
