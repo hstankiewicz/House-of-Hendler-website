@@ -21,6 +21,24 @@ async function redis(args){
  const r=await fetch(u,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(10000)});
  const b=await r.json();if(!r.ok||b.error)throw new Error('Storage unavailable');return b.result;
 }
+async function checkApp(apiKey,secret,fetcher=fetch){
+ if(!/^[A-Za-z0-9]+$/.test(apiKey)||! /^[^\s:]+$/.test(secret)){
+  console.warn('Etsy app preflight: malformed local credentials');
+  return false;
+ }
+ const r=await fetcher('https://api.etsy.com/v3/application/openapi-ping',{headers:{'x-api-key':apiKey+':'+secret},signal:AbortSignal.timeout(10000),redirect:'error'});
+ if(r.ok){console.info('Etsy app preflight HTTP status',r.status);return true;}
+ let category='unclassified';
+ try {
+  const body=await r.json();
+  const msg=typeof body.error==='string'?body.error.toLowerCase():'';
+  if(msg.includes('not found')||msg.includes('not active')||msg.includes('incorrect shared secret'))category='inactive-key-or-secret-mismatch';
+  else if(msg.includes('invalid api key'))category='invalid-key-format';
+  else if(msg.includes('forbidden'))category='forbidden';
+ }catch{category='non-json-error';}
+ console.warn('Etsy app preflight HTTP status',r.status,category);
+ return false;
+}
 async function checkShop(tokens,apiKey,secret,expected,fetcher=fetch){
  const id=tokens.accessToken.match(/^([1-9][0-9]*)\./)?.[1];
  if(!id)throw new Error('Invalid authorized account');
@@ -64,9 +82,11 @@ async function handler(req,res){
   if(await redis(['EXISTS',PREFIX+'tokens']))return response(res,409,'<p>Etsy is already connected.</p>');
   // A short global limit prevents repeated anonymous initiations.
   if(await redis(['SET',PREFIX+'rate','1','NX','EX',10])!=='OK')return response(res,429,'<p>Please wait briefly before starting another connection.</p>');
+  stage='Etsy app credential preflight';
+  if(!await checkApp(key,secret))return response(res,502,'<p>Etsy rejected the application credential check. No inventory was changed. No further sign-in is needed until the application is active.</p>');
   const attempt=createAttempt(key,REDIRECT);
   await redis(['SET',PREFIX+'attempt:'+attempt.state,JSON.stringify(attempt),'EX',600]);
   res.setHeader('Set-Cookie',[cookie(attempt.state),START_COOKIE+'=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0']);res.status(303).setHeader('Location',attempt.url);res.end();
  } catch (error) { console.warn('Etsy connection failed at stage:',stage); return response(res,502,'<p>Unable to connect to Etsy safely during '+stage+'. No inventory was changed.</p><p>Return to the connection page to retry.</p>'); }
 }
-module.exports=handler;module.exports.checkShop=checkShop;module.exports.encrypt=encrypt;
+module.exports=handler;module.exports.checkShop=checkShop;module.exports.checkApp=checkApp;module.exports.encrypt=encrypt;
