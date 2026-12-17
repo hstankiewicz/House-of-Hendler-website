@@ -24,7 +24,7 @@
     const id = url.searchParams.get("add");
     if (!id || !product(id)) return;
     if (product(id).availability === "sold_out") {
-      window.location.replace("shop.html#parlor");
+      window.location.replace(id === "tortoise-classic" ? "stitching-accessories.html" : "shop.html#parlor");
       return;
     }
     const cart = loadCart();
@@ -50,12 +50,13 @@
     let subtotal = 0;
     list.innerHTML = current.map((item) => {
       const unit = Number(String(item.product.price).replace(/[^0-9.]/g, ""));
+      const soldOut = item.productId === "tortoise-classic" && item.product.availability === "sold_out";
       const line = unit * item.quantity;
       subtotal += line;
-      return `<div class="cart-row"><div><div class="cart-name">${item.product.name}</div><div class="cart-price">${item.product.price} each</div></div><div class="cart-qty"><button type="button" data-action="minus" data-id="${item.productId}">−</button><strong>${item.quantity}</strong><button type="button" data-action="plus" data-id="${item.productId}">+</button></div><div class="cart-total">${money(line)}</div></div>`;
+      return `<div class="cart-row"><div><div class="cart-name">${item.product.name}</div><div class="cart-price">${item.product.price} each${soldOut ? " · Sold Out — remove from cart" : ""}</div></div><div class="cart-qty"><button type="button" data-action="minus" data-id="${item.productId}">−</button><strong>${item.quantity}</strong><button type="button" data-action="plus" data-id="${item.productId}"${soldOut ? " disabled" : ""}>+</button></div><div class="cart-total">${money(line)}</div></div>`;
     }).join("");
     subtotalEl.textContent = `Subtotal ${money(subtotal)}`;
-    button.disabled = false;
+    button.disabled = current.some(item => item.productId === "tortoise-classic" && item.product.availability === "sold_out");
   }
 
   document.addEventListener("click", (event) => {
@@ -72,7 +73,7 @@
   });
 
   document.getElementById("checkout-button")?.addEventListener("click", () => {
-    if (!items().length) return;
+    if (!items().length || items().some(item => item.productId === "tortoise-classic" && item.product.availability === "sold_out")) return;
     window.location.href = "checkout-dynamic.html";
   });
 
