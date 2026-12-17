@@ -92,6 +92,7 @@ module.exports = async function handler(req, res) {
 
     const items = normalizeItems(req.body?.items);
     if (!items.length) return json(res, 400, { error: "Your cart is empty." });
+    if (items.some(item => item.productId === "tortoise-classic")) return json(res, 409, { error: "Classic Tortoise is sold out. Please remove it from your cart." });
 
     const limitedItems = items.filter(item => item.product.limitedInventory);
     const { count, weightOz } = shippingWeight(items);
