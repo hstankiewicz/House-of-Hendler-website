@@ -46,6 +46,8 @@ test('handler routes and duplicate delivery, all network calls simulated',async(
    process.env.ORDERDESK_LIVE_WRITE='true';
    r=await run(request());assert.equal(r.body.status,'submitted');
    r=await run(request());assert.equal(r.body.status,'duplicate');assert.equal(seen.size,1);
+   obj={...fixture,id:'in_reserved',status:'paid',metadata:{hoh_orderdesk_stock:'baseline_reserved'}};
+   r=await run(request('invoice.paid',obj.id));assert.equal(r.body.status,'already_reserved');assert.equal(writes,2);
    obj={...fixture,payment_status:'unpaid'};r=await run(request());assert.equal(r.body.status,'not_paid');assert.equal(writes,2);
    obj={...fixture,created:99};r=await run(request());assert.equal(r.code,409);assert.equal(writes,2);
    obj={...fixture};lineData=[{description:'Unrecognized SKU',quantity:2,amount_subtotal:5600}];
