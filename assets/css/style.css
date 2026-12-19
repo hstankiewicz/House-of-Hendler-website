@@ -794,3 +794,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 650px) {
   .home-collections.product-grid { grid-template-columns: 1fr; }
 }
+
+/* Scalloped HH mark: use the supplied artwork without its paper edge. */
+.brand-logo img[src$="header-scallop-logo.webp"] {
+  filter: brightness(1.07);
+  mix-blend-mode: multiply;
+}
+.footer-brand img[src$="header-scallop-logo.webp"] {
+  width: auto;
+  height: 94px;
+  object-fit: contain;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: grayscale(1) invert(1) contrast(1.5);
+  mix-blend-mode: screen;
+}
