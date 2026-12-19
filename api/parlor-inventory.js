@@ -10,6 +10,6 @@ module.exports = async function handler(req, res) {
     const secret = process.env.STRIPE_SECRET_KEY;
     if (!secret?.startsWith("sk_")) throw new Error("Inventory is unavailable.");
     const { [EXIT_ZERO_ID]: collaboration, ...products } = await inventory(secret);
-    return res.status(200).json({ products, exitZeroAvailable: Boolean(collaboration?.available > 0) });
+    return res.status(200).json({ products, exitZeroAvailable: Boolean(collaboration?.available > 0), restockReady: require('../lib/restock-notifications').ready() });
   } catch (error) { return res.status(503).json({ error: "We could not check inventory. Please try again." }); }
 };
