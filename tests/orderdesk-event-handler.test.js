@@ -29,6 +29,17 @@ test('handler routes and duplicate delivery, all network calls simulated',async(
    return {ok:true,status:201,json:async()=>({order_id:123})};
  };
  try{
+   const signed=request();
+   const stream=require('node:stream').Readable.from([signed.body.subarray(0,12),signed.body.subarray(12)]);
+   Object.assign(stream,{method:'POST',headers:signed.headers});
+   Object.defineProperty(stream,'body',{get(){throw new Error('Body parser invoked');}});
+   assert.equal((await run(stream)).body.status,'dry_run');
+   const altered=require('node:stream').Readable.from([signed.body,Buffer.from(' ')]);
+   Object.assign(altered,{method:'POST',headers:signed.headers});
+   assert.equal((await run(altered)).code,400);
+   for(const type of ['invoice.voided','charge.refunded','checkout.session.expired']){
+     assert.equal((await run(request(type))).body.status,'ignored');
+   }
    let r=await run(request());assert.equal(r.code,200);assert.equal(r.body.status,'dry_run');assert.equal(writes,0);
    assert.deepEqual(r.body.items,[{code:'HOH-BUN-GRN-01',quantity:2}]);
    let before=reads;r=await run(request(undefined,undefined,false));assert.equal(r.code,400);assert.equal(reads,before);assert.equal(writes,0);
