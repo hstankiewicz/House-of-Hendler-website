@@ -16,3 +16,6 @@
 .shop-exit-zero-photo img{width:100%;height:auto;display:block;object-fit:contain}
 .shop-exit-zero-copy h2{margin-bottom:12px}.shop-exit-zero-copy p{margin-bottom:20px}
 @media(max-width:630px){.shop-exit-zero-feature{grid-template-columns:1fr;text-align:center}.shop-exit-zero-photo{max-width:280px;justify-self:center}}
+
+.shop-exit-zero-section{padding:clamp(28px,4vw,46px) 0}
+.shop-exit-zero-photo{overflow:hidden;border-radius:var(--radius-md)}
