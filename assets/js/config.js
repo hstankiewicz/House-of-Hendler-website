@@ -10,7 +10,7 @@ window.SITE_CONFIG = {
 
   // Announcement bar (top of every page)
   announcement: [
-    "Meet Me at Exit Zero — Our First Limited-Edition Collaboration Is Here!",
+    "Discover the Palm Bunnies, The Parlor & Tortoise Thread Organizers",
   ],
 
   // Main shop link — used for hero CTAs
