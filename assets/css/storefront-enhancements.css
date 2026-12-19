@@ -10,3 +10,9 @@
 .hoh-restock-preview .restock-panel input{width:100%;padding:10px;border:1px solid var(--hoh-line);background:#fff;font:inherit;margin-bottom:10px}
 .hoh-restock-preview .restock-panel p{font-size:12px;line-height:1.45;margin:7px 0 0;color:var(--hoh-ink-soft)}
 @media(max-width:480px){.header-icons{gap:8px}.header-inner{gap:12px}.header-icons a,.header-icons button{padding:3px}}
+
+/* Compact photo feature on the Shop All page. */
+.shop-exit-zero-feature{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center;max-width:900px;margin:auto}
+.shop-exit-zero-photo img{width:100%;height:auto;display:block;object-fit:contain}
+.shop-exit-zero-copy h2{margin-bottom:12px}.shop-exit-zero-copy p{margin-bottom:20px}
+@media(max-width:630px){.shop-exit-zero-feature{grid-template-columns:1fr;text-align:center}.shop-exit-zero-photo{max-width:280px;justify-self:center}}
