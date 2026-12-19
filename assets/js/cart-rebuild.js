@@ -27,6 +27,11 @@
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-product-grid] .product-card a.btn");
     if (!button) return;
+    if (button.getAttribute("aria-disabled") === "true" || !button.hasAttribute("href")) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const productId = productIdForButton(button);
     if (!productId) return;
 
