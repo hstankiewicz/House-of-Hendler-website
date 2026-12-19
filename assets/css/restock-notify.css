@@ -1,0 +1,14 @@
+.hoh-restock-button { width:100%; margin-top:8px; }
+.hoh-restock-button[hidden] { display:none !important; }
+.hoh-restock-dialog { position:fixed; box-sizing:border-box; width:min(440px,calc(100% - 32px)); max-height:calc(100% - 32px); margin:auto; padding:38px 28px 28px; border:1px solid #e5d5d5; border-radius:5px; background:#faf5ef; color:#34563d; text-align:center; }
+.hoh-restock-dialog::backdrop { background:rgba(21,36,28,.42); }
+.hoh-restock-dialog h2 { font-family:var(--font-display,Georgia,serif); font-size:30px; margin:0 0 10px; }
+.hoh-restock-dialog p { margin:0 0 15px; line-height:1.5; }
+.hoh-restock-dialog .hoh-restock-product { font-weight:600; }
+.hoh-restock-dialog form { text-align:left; }
+.hoh-restock-dialog label { display:block; margin-bottom:6px; font-size:13px; }
+.hoh-restock-dialog input { box-sizing:border-box; width:100%; border:1px solid #c9d1c9; background:white; padding:12px; margin-bottom:12px; font:inherit; }
+.hoh-restock-dialog form .btn { background:#34563d; color:#fff; }
+.hoh-restock-dialog .hoh-restock-status { text-align:center; font-size:13px; margin:10px 0; }
+.hoh-restock-dialog small { font-size:12px; }
+.hoh-restock-close { position:absolute; right:12px; top:8px; background:none; border:0; font-size:26px; color:inherit; cursor:pointer; }
