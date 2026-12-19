@@ -92,9 +92,9 @@ module.exports = async function handler(req, res) {
 
     const items = normalizeItems(req.body?.items);
     if (!items.length) return json(res, 400, { error: "Your cart is empty." });
-    if (items.some(item => item.productId === "tortoise-classic")) return json(res, 409, { error: "Classic Tortoise is sold out. Please remove it from your cart." });
-
     const inventoryStore = require("../lib/parlor-inventory");
+    // Keep Classic Tortoise closed in legacy mode; central mode reserves against Order Desk.
+    if (!inventoryStore.central() && items.some(item => item.productId === "tortoise-classic")) return json(res, 409, { error: "Classic Tortoise is sold out. Please remove it from your cart." });
     const limitedItems = inventoryStore.central() ? inventoryStore.components(items) : items.filter(item => item.product.limitedInventory);
     const { count, weightOz } = shippingWeight(items);
     const orderReference = newOrderReference();

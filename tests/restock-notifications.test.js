@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {validEmail,purchasable,ready,authorized}=require('../lib/restock-notifications');
-test('validates email, excludes unavailable or manually blocked stock, and handles bundles',()=>{
+test('validates email, respects current stock, and handles bundles',()=>{
 assert.equal(validEmail('person@example.com'),true);
 assert.equal(validEmail('person@example.com\nBcc: x@example.com'),false);
 assert.equal(validEmail('invalid'),false);
@@ -9,11 +9,12 @@ assert.equal(purchasable('pink',{pink:{available:1}}),true);
 assert.equal(purchasable('pink',{}),null);
 assert.equal(purchasable('trio',{blue:{available:2},green:{available:0},pink:{available:2}}),false);
 assert.equal(purchasable('trio',{blue:{available:2},green:{available:2},pink:{available:2}}),true);
-assert.equal(purchasable('tortoise-classic',{'tortoise-classic':{available:3}}),false);
+assert.equal(purchasable('tortoise-classic',{'tortoise-classic':{available:3}}),true);
+assert.equal(purchasable('parlor-bamboo-chair',{'parlor-bamboo-chair':{available:3}}),true);
 assert.equal(ready(),false); assert.equal(authorized('Bearer '),false);
 });
 
-test('queue sends once only on available product, never sends for blocked items, and does not write inventory',async()=>{
+test('queue sends once only on available product, handles both previously blocked variants, and does not write inventory',async()=>{
  const {signup,processQueue}=require('../lib/restock-notifications');
  const records=new Map(),queues=new Map(),mail=[];
  process.env.KV_REST_API_URL='https://fake.redis';process.env.KV_REST_API_TOKEN='fake';
@@ -35,9 +36,10 @@ test('queue sends once only on available product, never sends for blocked items,
   assert.equal(await signup('pink','test@example.com','127.0.0.1'),true);
   assert.equal(await signup('pink','test@example.com','127.0.0.1'),true);
   await signup('tortoise-classic','test@example.com','127.0.0.1');
-  await processQueue({pink:{available:0},'tortoise-classic':{available:0}});assert.equal(mail.length,0);
-  await processQueue({pink:{available:2},'tortoise-classic':{available:2}});assert.equal(mail.length,1);
-  assert.match(mail[0].subject,/Palm Bunny Pink/);
-  await processQueue({pink:{available:2},'tortoise-classic':{available:2}});assert.equal(mail.length,1);
+  await signup('parlor-bamboo-chair','test@example.com','127.0.0.1');
+  await processQueue({pink:{available:0},'tortoise-classic':{available:0},'parlor-bamboo-chair':{available:0}});assert.equal(mail.length,0);
+  await processQueue({pink:{available:2},'tortoise-classic':{available:2},'parlor-bamboo-chair':{available:2}});assert.equal(mail.length,3);
+  assert.deepEqual(mail.map(m=>m.subject).sort(),['Bamboo Chair is back in stock!','Palm Bunny Pink is back in stock!','Tortoise Scallop Thread Organizer — Classic Tortoise is back in stock!'].sort());
+  await processQueue({pink:{available:2},'tortoise-classic':{available:2},'parlor-bamboo-chair':{available:2}});assert.equal(mail.length,3);
  }finally{global.fetch=orig;delete process.env.KV_REST_API_URL;delete process.env.KV_REST_API_TOKEN;}
 });

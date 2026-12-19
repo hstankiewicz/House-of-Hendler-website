@@ -66,7 +66,6 @@
     for(const [purchase,{id,soldOut,name}] of entries) window.HOHRestock.update(purchase,id,soldOut,name);
   }
   document.addEventListener('DOMContentLoaded',()=>{
-    document.querySelectorAll('[data-restock-id]').forEach(purchase=>window.HOHRestock.update(purchase,purchase.dataset.restockId,true,'Tortoise Scallop Thread Organizer — Classic Tortoise'));
     readiness();setInterval(readiness,60000);
   });
 })();

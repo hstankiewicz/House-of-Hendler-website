@@ -2,12 +2,12 @@
 document.addEventListener('DOMContentLoaded', () => {
   const products = window.SITE_CONFIG?.products || [];
   const cards = [...document.querySelectorAll('[data-parlor-card]')];
-  const fixed = [...document.querySelectorAll('.product-card a.btn[href^="cart.html?add="], [data-exit-zero-buy]')]
+  const fixed = [...document.querySelectorAll('.product-card a.btn[href^="cart.html?add="], [data-exit-zero-buy], [data-live-stock-id]')]
     .filter(button => !button.closest('[data-parlor-card]'))
     .map(button => ({
       button,
       id: button.hasAttribute('data-exit-zero-buy') ? 'exit-zero' :
-        new URL(button.getAttribute('href'), location.href).searchParams.get('add')
+        button.dataset.liveStockId || new URL(button.getAttribute('href'), location.href).searchParams.get('add')
     }))
     .filter(({id}) => id === 'exit-zero' || products.some(product => product.id === id));
   if (!cards.length && !fixed.length) return;
