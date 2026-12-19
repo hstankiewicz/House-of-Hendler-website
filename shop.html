@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="assets/css/reviews.css">
 <link rel="stylesheet" href="assets/css/storefront-enhancements.css">
 <link rel="stylesheet" href="assets/css/restock-notify.css">
+<link rel="stylesheet" href="assets/css/storefront-refresh.css?v=20261219">
 </head>
 <body>
 <header>
@@ -66,39 +67,10 @@
   </div>
 </header>
 
-<main>
+<main class="refresh-catalog">
 
 
-<section class="page-banner">
-  <div class="container">
-    <span class="eyebrow">Shop</span>
-    <h1>Shop</h1>
-    <p>Needle minders and stitching accessories, thoughtfully collected.</p>
-  </div>
-</section>
-<section class="section-tight bg-cream shop-exit-zero-section" aria-label="Exit Zero collaboration">
-  <div class="container shop-exit-zero-feature shop-editorial-feature">
-    <a class="shop-exit-zero-photo shop-editorial-photo" href="exit-zero.html" aria-label="View Exit Zero Needle Minder"><img src="assets/img/exit-zero-canvas.png" alt="Exit Zero needle minder on a Stitch by Stitch Cape May needlepoint canvas" width="1122" height="1402" loading="lazy"></a>
-    <div class="shop-exit-zero-copy">
-      <h2>Exit Zero Needle Minder</h2>
-      <p>House of Hendler × Stitch by Stitch Cape May · $28.00</p>
-      <a class="btn btn-pink" href="exit-zero.html">Shop the Limited Edition</a>
-    </div>
-  </div>
-</section>
-
-
-<section class="shop-hero shop-editorial-feature">
-  <div class="shop-hero-media shop-editorial-photo">
-    <img src="assets/img/palm-bunny-shop-colorways.png" alt="Green, pink and blue Palm Bunny needle minders on a scalloped stone dish" width="1085" height="1450">
-  </div>
-  <div>
-    <span class="eyebrow">The House of Hendler Collections</span>
-    <h2 style="margin-top:10px;">Thoughtfully designed. Beautifully collected.</h2>
-    <p style="color:var(--hoh-ink-soft); font-size:16px;">From our signature Palm Bunnies and chinoiserie-inspired Parlor needle minders to our scalloped tortoise thread organizers, every piece brings a little collected style to the art of stitching.</p>
-    <a class="btn btn-navy" href="#palm-bunny">Explore the Collections</a>
-  </div>
-</section>
+<section class="refresh-shop-title"><h1>Shop All</h1><p>Needle minders and stitching accessories, thoughtfully collected.</p></section><nav class="refresh-category" aria-label="Shop collections"><a href="#palm-bunny">Palm Bunnies</a><a href="#parlor">The Parlor</a><a href="#stitching-accessories">Thread Organizers</a><a href="#exit-zero">Exit Zero</a></nav>
 
 <section class="section bg-white" id="palm-bunny">
   <div class="container">
@@ -122,11 +94,11 @@
     <p style="max-width:720px; margin:0 auto 26px; text-align:center;">Who says practical can't be pretty? Featuring a classic tortoiseshell finish, decorative scalloped edges, and our signature gold HH monogram, this chic stitching essential brings a preppy, polished touch to your needlepoint accessories.</p>
     <div class="product-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:720px;margin:0 auto;">
       <article class="product-card">
-        <div class="thumb"><img src="assets/img/tortoise-blonde.png" alt="Blonde Tortoise scalloped thread organizer styled with threads" loading="lazy" style="object-fit:contain;background:#fff;"></div>
+        <div class="thumb"><img src="assets/img/tortoise-blonde.png" alt="Blonde Tortoise scalloped thread organizer styled with threads" loading="lazy" decoding="async" style="object-fit:contain;background:#fff;"></div>
         <div class="info"><h3>Blonde Tortoise</h3><p class="price">$28.00</p><a class="btn btn-pink" href="cart.html?add=tortoise-blonde">Shop Now</a></div>
       </article>
       <article class="product-card">
-        <div class="thumb"><img src="assets/img/tortoise-both.png" alt="Blonde and Classic Tortoise organizers side by side" loading="lazy" style="object-fit:contain;background:#fff;"></div>
+        <div class="thumb"><img src="assets/img/tortoise-both.png" alt="Blonde and Classic Tortoise organizers side by side" loading="lazy" decoding="async" style="object-fit:contain;background:#fff;"></div>
         <div class="info"><h3>Classic Tortoise</h3><p class="price">$28.00</p><a class="btn btn-pink" aria-disabled="true" data-live-stock-id="tortoise-classic">Sold Out</a></div>
       </article>
     </div>
@@ -140,7 +112,8 @@
   </div>
 </section>
 
-<section class="section bg-cream"><div class="container"><div class="section-heading"><span class="eyebrow">Needle Minders</span><h2 id="parlor">The Parlor</h2><div class="rule"></div></div><div class="parlor-intro"><h2>Furnish your canvas with The House of Hendler Parlor.</h2><p>Welcome to The Parlor, a collection of needle minders inspired by the art of a beautifully collected room. From chinoiserie accents to timeless furnishings, each piece brings a touch of curated design to your canvas.</p><p>Pull up a chair.</p></div><div class="product-grid parlor-products"><article class="product-card" data-parlor-card data-product-id="parlor-pagoda-frame-pink"><div class="thumb"><img src="assets/img/parlor-pagoda-frame-pink.png" alt="Pagoda Frame — Pink" loading="lazy"></div><div class="info"><h3>Pagoda Frame</h3><p class="price">$28.00</p><p>An architectural pagoda frame with geometric fretwork and polished gold detailing.</p><label for="parlor-pagoda-frame-color">Color</label><select id="parlor-pagoda-frame-color" data-parlor-color><option value="parlor-pagoda-frame-green">Green</option><option value="parlor-pagoda-frame-navy">Navy</option><option value="parlor-pagoda-frame-pink" selected>Pink</option></select><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-pagoda-frame-pink">Add to Cart</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-lantern-green"><div class="thumb"><img src="assets/img/parlor-lantern-green.png" alt="Chinoiserie Lantern — Green" loading="lazy"></div><div class="info"><h3>Chinoiserie Lantern</h3><p class="price">$28.00</p><p>A classic chinoiserie lantern with a pagoda-inspired roof, candle motif, and gold bell details.</p><label for="parlor-lantern-color">Color</label><select id="parlor-lantern-color" data-parlor-color><option value="parlor-lantern-green">Green</option><option value="parlor-lantern-navy">Navy</option><option value="parlor-lantern-pink">Pink</option></select><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-lantern-green">Add to Cart</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-curio-cabinet"><div class="thumb"><img src="assets/img/parlor-curio-cabinet.png" alt="Curio Cabinet" loading="lazy"></div><div class="info"><h3>Curio Cabinet</h3><p class="price">$28.00</p><p>A pink curio cabinet filled with blue-and-white porcelain, finished with gold detailing and a blue tassel.</p><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-curio-cabinet">Add to Cart</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-bamboo-chair"><div class="thumb"><img src="assets/img/parlor-bamboo-chair.png" alt="Bamboo Chair" loading="lazy"></div><div class="info"><h3>Bamboo Chair</h3><p class="price">$28.00</p><p>Pull up a chair. A bamboo-inspired frame with a pale pink seat and patterned chinoiserie cushion.</p><p data-parlor-availability>Sold out.</p><a class="btn btn-pink" data-parlor-buy aria-disabled="true">Sold Out</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-accent-lamp"><div class="thumb"><img src="assets/img/parlor-accent-lamp.png" alt="Accent Lamp" loading="lazy"></div><div class="info"><h3>Accent Lamp</h3><p class="price">$28.00</p><p>A blue-and-white shade with green trim, a decorative white base, and polished gold detailing.</p><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-accent-lamp">Add to Cart</a></div></article></div></div></section>
+<section class="section bg-cream"><div class="container"><div class="section-heading"><span class="eyebrow">Needle Minders</span><h2 id="parlor">The Parlor</h2><div class="rule"></div></div><div class="parlor-intro"><h2>Furnish your canvas with The House of Hendler Parlor.</h2><p>Welcome to The Parlor, a collection of needle minders inspired by the art of a beautifully collected room. From chinoiserie accents to timeless furnishings, each piece brings a touch of curated design to your canvas.</p><p>Pull up a chair.</p></div><div class="product-grid parlor-products"><article class="product-card" data-parlor-card data-product-id="parlor-pagoda-frame-pink"><div class="thumb"><img src="assets/img/parlor-pagoda-frame-pink.png" alt="Pagoda Frame — Pink" loading="lazy" decoding="async"></div><div class="info"><h3>Pagoda Frame</h3><p class="price">$28.00</p><p>An architectural pagoda frame with geometric fretwork and polished gold detailing.</p><label for="parlor-pagoda-frame-color">Color</label><select id="parlor-pagoda-frame-color" data-parlor-color><option value="parlor-pagoda-frame-green">Green</option><option value="parlor-pagoda-frame-navy">Navy</option><option value="parlor-pagoda-frame-pink" selected>Pink</option></select><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-pagoda-frame-pink">Add to Cart</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-lantern-green"><div class="thumb"><img src="assets/img/parlor-lantern-green.png" alt="Chinoiserie Lantern — Green" loading="lazy" decoding="async"></div><div class="info"><h3>Chinoiserie Lantern</h3><p class="price">$28.00</p><p>A classic chinoiserie lantern with a pagoda-inspired roof, candle motif, and gold bell details.</p><label for="parlor-lantern-color">Color</label><select id="parlor-lantern-color" data-parlor-color><option value="parlor-lantern-green">Green</option><option value="parlor-lantern-navy">Navy</option><option value="parlor-lantern-pink">Pink</option></select><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-lantern-green">Add to Cart</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-curio-cabinet"><div class="thumb"><img src="assets/img/parlor-curio-cabinet.png" alt="Curio Cabinet" loading="lazy" decoding="async"></div><div class="info"><h3>Curio Cabinet</h3><p class="price">$28.00</p><p>A pink curio cabinet filled with blue-and-white porcelain, finished with gold detailing and a blue tassel.</p><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-curio-cabinet">Add to Cart</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-bamboo-chair"><div class="thumb"><img src="assets/img/parlor-bamboo-chair.png" alt="Bamboo Chair" loading="lazy" decoding="async"></div><div class="info"><h3>Bamboo Chair</h3><p class="price">$28.00</p><p>Pull up a chair. A bamboo-inspired frame with a pale pink seat and patterned chinoiserie cushion.</p><p data-parlor-availability>Sold out.</p><a class="btn btn-pink" data-parlor-buy aria-disabled="true">Sold Out</a></div></article><article class="product-card" data-parlor-card data-product-id="parlor-accent-lamp"><div class="thumb"><img src="assets/img/parlor-accent-lamp.png" alt="Accent Lamp" loading="lazy" decoding="async"></div><div class="info"><h3>Accent Lamp</h3><p class="price">$28.00</p><p>A blue-and-white shade with green trim, a decorative white base, and polished gold detailing.</p><p data-parlor-availability></p><a class="btn btn-pink" data-parlor-buy href="cart.html?add=parlor-accent-lamp">Add to Cart</a></div></article></div></div></section>
+<section id="exit-zero" class="section bg-white"><div class="container"><div class="refresh-compact-exit"><img src="assets/img/exit-zero-canvas.png" alt="Exit Zero needle minder on original Stitch by Stitch canvas" width="1122" height="1402" loading="lazy" decoding="async"><div><span class="eyebrow">House of Hendler × Stitch by Stitch Cape May</span><h2>Exit Zero Needle Minder</h2><p>$28.00</p><a class="btn btn-pink" href="exit-zero.html">View Limited Edition</a></div></div></div></section>
 </main>
 <footer class="site-footer">
   <div class="container">
