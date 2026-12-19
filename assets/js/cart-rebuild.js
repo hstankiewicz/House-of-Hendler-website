@@ -2,19 +2,6 @@
 (() => {
   const CART_KEY = "hoh-cart-rebuild";
 
-  function loadCart() {
-    try {
-      const value = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
-      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function saveCart(cart) {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  }
-
   function productIdForButton(button) {
     const card = button.closest(".product-card");
     const grid = card && card.closest("[data-product-grid]");
@@ -32,16 +19,14 @@
       event.stopPropagation();
       return;
     }
-    const productId = productIdForButton(button);
+    const href = new URL(button.getAttribute("href"), location.href);
+    const productId = href.searchParams.get("add") || productIdForButton(button);
     if (!productId) return;
 
     event.preventDefault();
     event.stopPropagation();
 
-    const cart = loadCart();
-    cart[productId] = Math.min(99, Number(cart[productId] || 0) + 1);
-    saveCart(cart);
-    window.location.href = "cart.html";
+    window.location.href = "cart.html?add=" + encodeURIComponent(productId);
   }, true);
 
   document.addEventListener("DOMContentLoaded", () => {

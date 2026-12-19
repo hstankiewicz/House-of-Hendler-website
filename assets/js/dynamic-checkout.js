@@ -43,6 +43,7 @@
     try {
       const response=await fetch(api("/api/create-dynamic-checkout"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:payload})});
       const data=await response.json();
+      if(response.status===409 && /stock|inventory|availability|sold out/i.test(data.error||"")) { window.location.replace("cart.html?stock=changed"); return; }
       if(!response.ok||!data.clientSecret||!data.sessionId) throw new Error(data.error||"Unable to start checkout.");
       sessionId=data.sessionId;
       const stripe=Stripe(STRIPE_PUBLISHABLE_KEY);
