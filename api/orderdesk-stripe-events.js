@@ -104,6 +104,8 @@ async function handler(req,res) {
     if(typeof id!=='string'||!(/^(cs_live_|in_)[A-Za-z0-9_]+$/.test(id))) return finish(400,{error:'Invalid ID'});
     const base=(type==='checkout'?'checkout/sessions/':'invoices/')+encodeURIComponent(id);
     const obj=await stripeGet(base,env.ORDERDESK_STRIPE_READ_KEY);
+    if(obj.id!==id)throw new Error('Stripe object mismatch');
+    if(type==='invoice' && obj.metadata?.hoh_orderdesk_stock==='baseline_reserved')return finish(200,{status:'already_reserved'});
     const state=eligibility(type,obj,Number(env.ORDERDESK_CUTOFF_UNIX));
     // Review cases remain retryable until a human deals with them; never silently mark synced.
     if(state!=='eligible') return finish(state==='not_paid'||state==='not_live'?200:409,{status:state});
@@ -113,6 +115,11 @@ async function handler(req,res) {
     if(env.ORDERDESK_LIVE_WRITE!=='true') return finish(200,{status:'dry_run',source_id:order.source_id,items:order.order_items.map(i=>({code:i.code,quantity:i.quantity}))});
     if(!env.ORDERDESK_STORE_ID||!env.ORDERDESK_API_KEY) return finish(503,{error:'Order Desk not configured'});
     const result=await submit(order,env);
+    if(type==='checkout' && obj.metadata?.hoh_hold_version==='central-v1'){
+      const ledger=require('../lib/parlor-inventory');
+      if(!ledger.central()||!obj.metadata.parlor_reservation_id)throw new Error('Hold requires reconciliation');
+      await ledger.clearHold(obj.metadata.parlor_reservation_id,id);
+    }
     return finish(200,{status:result,source_id:order.source_id});
   } catch {
     // Do not log request bodies, credentials, customer information, or provider payloads.

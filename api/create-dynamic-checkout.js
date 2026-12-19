@@ -94,7 +94,8 @@ module.exports = async function handler(req, res) {
     if (!items.length) return json(res, 400, { error: "Your cart is empty." });
     if (items.some(item => item.productId === "tortoise-classic")) return json(res, 409, { error: "Classic Tortoise is sold out. Please remove it from your cart." });
 
-    const limitedItems = items.filter(item => item.product.limitedInventory);
+    const inventoryStore = require("../lib/parlor-inventory");
+    const limitedItems = inventoryStore.central() ? inventoryStore.components(items) : items.filter(item => item.product.limitedInventory);
     const { count, weightOz } = shippingWeight(items);
     const orderReference = newOrderReference();
     const params = new URLSearchParams();
@@ -112,7 +113,7 @@ module.exports = async function handler(req, res) {
 
     if (limitedItems.length) {
       params.set("expires_at", String(Math.floor(Date.now() / 1000) + 1860));
-      params.set("metadata[parlor_items]", JSON.stringify(limitedItems.map(({productId, quantity}) => ({productId, quantity}))));
+      if(!inventoryStore.central())params.set("metadata[parlor_items]", JSON.stringify(limitedItems.map(({productId, quantity}) => ({productId, quantity}))));
 
     }
     items.forEach((item, index) => {
@@ -123,12 +124,13 @@ module.exports = async function handler(req, res) {
     });
 
     // Reserve all selected website variants atomically before contacting Stripe.
-    const inventoryStore = require("../lib/parlor-inventory");
+
     const reservationId = limitedItems.length ? crypto.randomUUID() : null;
     if (reservationId) {
       try { await inventoryStore.reconcile(secret); await inventoryStore.reserve(reservationId, limitedItems); }
       catch (error) { return json(res, error.code === "OUT_OF_STOCK" ? 409 : 503, { error: error.code === "OUT_OF_STOCK" ? "A selected item has insufficient stock. Please update your cart." : "Stock reservations are temporarily unavailable. Please try again later." }); }
       params.set("metadata[parlor_reservation_id]", reservationId);
+      if(inventoryStore.central())params.set("metadata[hoh_hold_version]", "central-v1");
     }
     const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
