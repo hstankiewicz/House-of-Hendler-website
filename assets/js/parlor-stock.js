@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.removeAttribute('href');
       button.setAttribute('aria-disabled', 'true');
     }
+    window.HOHRestock?.update(button,id,available===false,products.find(product => product.id===id)?.name || 'Exit Zero Needle Minder');
     return available;
   }
   function updateCard(card) {
