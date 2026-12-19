@@ -1,42 +1,19 @@
-'use strict';
-// Preview-only diagnostics. Reads a single Stripe record per resource and Order Desk inventory.
-// Never returns credentials, order identifiers, customer details, or raw provider responses.
-const {mapLines} = require('../lib/orderdesk-order-map');
-async function getJson(url,headers) {
-  const r=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});
-  if(!r.ok) return {ok:false,status:r.status};
-  return {ok:true,data:await r.json()};
-}
-async function stripeProbe(resource,kind,headers) {
-  try {
-    const list=await getJson('https://api.stripe.com/v1/'+resource+'?limit=1',headers);
-    if(!list.ok) return {ok:false,status:list.status};
-    if(!Array.isArray(list.data?.data)) return {ok:false,reason:'unexpected_list'};
-    const item=list.data.data[0];
-    if(!item) return {ok:true,sampleAvailable:false,lineItemsVerified:false};
-    const path=resource+'/'+encodeURIComponent(item.id)+'/'+(kind==='checkout'?'line_items':'lines');
-    const lines=await getJson('https://api.stripe.com/v1/'+path+'?limit=100',headers);
-    if(!lines.ok) return {ok:false,status:lines.status,stage:'line_items'};
-    if(!Array.isArray(lines.data?.data)) return {ok:false,reason:'unexpected_lines'};
-    let mapped=false;
-    try { if(!lines.data.has_more) {mapLines(lines.data.data,kind);mapped=true;} } catch {}
-    return {ok:true,sampleAvailable:true,liveMode:item.livemode===true,lineItemsVerified:true,sampleMappingVerified:mapped};
-  } catch {return {ok:false,reason:'provider_unavailable'};}
-}
-module.exports = async function handler(req,res) {
-  res.setHeader('Cache-Control','no-store');
-  const env=process.env;
-  if(req.method!=='GET'||env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!=='orderdesk-stripe-staging-20261218') return res.status(404).json({ok:false});
-  if(!env.ORDERDESK_API_KEY||!env.ORDERDESK_STORE_ID||!env.ORDERDESK_STRIPE_READ_KEY) return res.status(503).json({ok:false,reason:'credentials_unavailable'});
-  const headers={Authorization:'Bearer '+env.ORDERDESK_STRIPE_READ_KEY,'Stripe-Version':'2026-11-18.endive'};
-  try {
-    const [od,checkout,invoices]=await Promise.all([
-      getJson('https://app.orderdesk.me/api/v2/inventory-items',{'ORDERDESK-STORE-ID':env.ORDERDESK_STORE_ID,'ORDERDESK-API-KEY':env.ORDERDESK_API_KEY}),
-      stripeProbe('checkout/sessions','checkout',headers),
-      stripeProbe('invoices','invoice',headers)
-    ]);
-    const items=Array.isArray(od.data?.inventory_items)?od.data.inventory_items:null;
-    const ok=od.ok&&!!items&&checkout.ok&&invoices.ok;
-    return res.status(ok?200:502).json({ok,readOnly:true,orderDesk:{ok:od.ok&&!!items,itemsReturned:items?.length??null,...(!od.ok?{status:od.status}:{})},stripe:{checkout,invoices},liveWritesEnabled:env.ORDERDESK_LIVE_WRITE==='true'});
-  } catch {return res.status(502).json({ok:false,reason:'provider_unavailable'});}
+const hold="\nif redis.call('HEXISTS',KEYS[2],ARGV[3])==1 then return 1 end\nif (redis.call('GET',KEYS[3]) or '0')~=ARGV[4] then return -2 end\nlocal caps=cjson.decode(ARGV[1]);local items=cjson.decode(ARGV[2])\nfor _,i in ipairs(items) do\n if not caps[i.productId] or caps[i.productId]-tonumber(redis.call('HGET',KEYS[1],i.productId) or '0')<i.quantity then return 0 end\nend\nfor _,i in ipairs(items) do redis.call('HINCRBY',KEYS[1],i.productId,i.quantity) end\nredis.call('HSET',KEYS[2],ARGV[3],ARGV[2]);return 1";
+const clear="\nlocal raw=redis.call('HGET',KEYS[2],ARGV[1]);if not raw then return 0 end\nif ARGV[2]~='' and redis.call('HGET',KEYS[3],ARGV[1])~=ARGV[2] then return -1 end\nfor _,i in ipairs(cjson.decode(raw)) do redis.call('HINCRBY',KEYS[1],i.productId,-i.quantity) end\nredis.call('HDEL',KEYS[2],ARGV[1]);redis.call('HDEL',KEYS[3],ARGV[1]);redis.call('INCR',KEYS[4]);return 1";
+module.exports=async(req,res)=>{
+ const e=process.env;
+ if(e.VERCEL_ENV!=='preview'||e.VERCEL_GIT_COMMIT_REF!=='orderdesk-ledger-probe-20261218')return res.status(404).end();
+ const prefix='hoh:isolated-test:'+require('crypto').randomUUID();
+ const [p,h,s,v]=['p','h','s','v'].map(k=>prefix+':'+k);
+ async function cmd(...body){
+ const r=await fetch(e.KV_REST_API_URL,{method:'POST',headers:{Authorization:'Bearer '+e.KV_REST_API_TOKEN,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await r.json();if(!r.ok||data.error)throw Error('redis');return data.result}
+ const add=id=>cmd('EVAL',hold,3,p,h,v,'{"green":1}','[{"productId":"green","quantity":1}]',id,'0');
+ const done=session=>cmd('EVAL',clear,4,p,h,s,v,'test',session);
+ try{
+ const results=[await add('test'),await add('test'),await add('other'),await cmd('HGET',p,'green')];
+ await cmd('HSET',s,'test','session');
+ results.push(await done('wrong'),await done('session'),await done('session'),await add('late'),await cmd('HGET',p,'green'));
+ return res.json({results});
+ }catch{return res.status(503).json({failed:true})}finally{await cmd('DEL',p,h,s,v)}
 };
