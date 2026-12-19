@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/restock-notifications",
+      "schedule": "0 14 * * *"
+    }
+  ]
+}
