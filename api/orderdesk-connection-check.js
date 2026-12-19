@@ -36,6 +36,13 @@ module.exports = async function handler(req,res) {
       stripeProbe('invoices','invoice',headers)
     ]);
     const items=Array.isArray(od.data?.inventory_items)?od.data.inventory_items:null;
+    if (req.query?.audit==='stock' && items && env.ORDERDESK_STORE_ID==='136099') {
+      const stock = items.map(({code,stock})=>({
+        sku:/^(HOH-|HH-)[A-Z0-9-]+$/.test(code)?code:null,
+        units:/^-?\d+$/.test(String(stock))?Number(stock):null
+      }));
+      return res.status(200).json({readOnly:true,stock});
+    }
     const ok=od.ok&&!!items&&checkout.ok&&invoices.ok;
     return res.status(ok?200:502).json({ok,readOnly:true,orderDesk:{ok:od.ok&&!!items,itemsReturned:items?.length??null,...(!od.ok?{status:od.status}:{})},stripe:{checkout,invoices},liveWritesEnabled:env.ORDERDESK_LIVE_WRITE==='true'});
   } catch {return res.status(502).json({ok:false,reason:'provider_unavailable'});}
