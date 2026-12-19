@@ -20,8 +20,12 @@ function verify(raw, header, secret, now = Math.floor(Date.now()/1000)) {
   return parts.filter(x=>x[0]==='v1' && /^[a-f0-9]{64}$/i.test(x[1])).some(x=>crypto.timingSafeEqual(h,Buffer.from(x[1],'hex')));
 }
 async function rawBody(req) {
-  if (Buffer.isBuffer(req.body)) return req.body;
-  if (req.body !== undefined && req.body !== null) throw new Error('Raw body unavailable');
+  // Vercel's lazy body getter parses JSON. Read the original bytes first.
+  if (typeof req[Symbol.asyncIterator] !== 'function') {
+    if (Buffer.isBuffer(req.body)) return req.body;
+    throw new Error('Raw body unavailable');
+  }
+  if (req.readableEnded) throw new Error('Request stream already consumed');
   let size=0; const chunks=[];
   for await (const chunk of req) {
     const b=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);
