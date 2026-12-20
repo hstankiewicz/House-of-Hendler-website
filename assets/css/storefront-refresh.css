@@ -49,3 +49,16 @@
 .refresh-newsletter .ml-form-embedContent h4,.refresh-newsletter .ml-form-embedContent p{display:none!important;}
 .refresh-newsletter .ml-form-fieldRow input,.refresh-newsletter input[type=email]{background:#fff!important;border:1px solid var(--hoh-gold-soft)!important;border-radius:3px!important;color:var(--hoh-navy)!important;font-family:var(--font-body)!important;}
 .refresh-newsletter .ml-form-embedSubmit button,.refresh-newsletter button[type=submit]{background:var(--hoh-navy)!important;border:1px solid var(--hoh-navy)!important;color:white!important;font-family:var(--font-display)!important;letter-spacing:.055em!important;border-radius:3px!important;}
+
+
+/* A collection discovery link only; no product/cart or stock hooks. */
+.collected-wall-shop-feature{padding:36px 24px 4px;scroll-margin-top:24px;}
+.collected-wall-feature{max-width:980px;margin:0 auto 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;border:1px solid var(--hoh-gold-soft);border-radius:var(--radius-md);overflow:hidden;background:var(--hoh-cream);box-shadow:0 5px 18px rgba(13,47,85,.055);}
+.collected-wall-feature-art{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:center;justify-items:center;padding:27px 38px;background:#fff;align-self:stretch;}
+.collected-wall-feature-art img{display:block;width:100%;max-width:115px;height:auto;aspect-ratio:1;object-fit:contain;}
+.collected-wall-feature-copy{text-align:center;padding:28px 24px;}
+.collected-wall-feature-copy .eyebrow{display:block;color:#b9617e;font-size:12px;letter-spacing:.14em;font-weight:700;margin:0 0 9px;}
+.collected-wall-feature-copy h2{font-size:clamp(31px,3.2vw,42px);line-height:1.12;margin:0 0 12px;}
+.collected-wall-feature-copy p{margin:0 auto 22px;max-width:290px;color:var(--hoh-ink-soft);}
+.collected-wall-feature-copy .btn{min-width:210px;max-width:100%;}
+@media(max-width:640px){.collected-wall-shop-feature{padding:24px 16px 0}.collected-wall-feature{grid-template-columns:1fr;margin-bottom:22px}.collected-wall-feature-art{gap:12px;padding:20px 32px}.collected-wall-feature-art img{max-width:88px}.collected-wall-feature-copy{padding:22px 16px 26px}.collected-wall-feature-copy .btn{width:100%;max-width:280px}}
