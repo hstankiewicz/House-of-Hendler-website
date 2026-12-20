@@ -62,3 +62,6 @@
 .collected-wall-feature-copy p{margin:0 auto 22px;max-width:290px;color:var(--hoh-ink-soft);}
 .collected-wall-feature-copy .btn{min-width:210px;max-width:100%;}
 @media(max-width:640px){.collected-wall-shop-feature{padding:24px 16px 0}.collected-wall-feature{grid-template-columns:1fr;margin-bottom:22px}.collected-wall-feature-art{gap:12px;padding:20px 32px}.collected-wall-feature-art img{max-width:88px}.collected-wall-feature-copy{padding:22px 16px 26px}.collected-wall-feature-copy .btn{width:100%;max-width:280px}}
+
+/* House List signup: override only the MailerLite Join button background. */
+.refresh-newsletter #mlb2-45068450.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedSubmit button.primary[type="submit"]{background-color:var(--hoh-navy)!important;}
