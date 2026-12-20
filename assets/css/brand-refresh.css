@@ -317,3 +317,24 @@ select:focus-visible {
   .page-banner p,
   .page-banner.ws-banner p { font-size: 16px !important; }
 }
+
+/* Unified storefront action colors. Preserve checkout styling and disabled/availability states. */
+.btn.btn-pink:not(#checkout-button):not(:disabled):not([aria-disabled="true"]),
+.btn.btn-outline-navy:not(:disabled):not([aria-disabled="true"]),
+.btn.btn-outline-light:not(:disabled):not([aria-disabled="true"]),
+.btn.ws-submit:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--hoh-navy) !important;
+  border-color: var(--hoh-navy) !important;
+  color: var(--hoh-white) !important;
+}
+.btn.btn-outline-light:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--hoh-gold-soft) !important;
+}
+.btn.btn-pink:not(#checkout-button):not(:disabled):not([aria-disabled="true"]):hover,
+.btn.btn-outline-navy:not(:disabled):not([aria-disabled="true"]):hover,
+.btn.btn-outline-light:not(:disabled):not([aria-disabled="true"]):hover,
+.btn.btn-navy:not(:disabled):not([aria-disabled="true"]):hover,
+.btn.ws-submit:not(:disabled):not([aria-disabled="true"]):hover {
+  background: #173E68 !important;
+  color: var(--hoh-white) !important;
+}
