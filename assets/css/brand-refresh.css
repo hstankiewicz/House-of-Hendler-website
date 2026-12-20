@@ -338,3 +338,19 @@ select:focus-visible {
   background: #173E68 !important;
   color: var(--hoh-white) !important;
 }
+
+/* Uniform unavailable purchase state for every retail product, not checkout. */
+.product-card .btn[aria-disabled="true"],
+.product-card .btn:disabled,
+.btn[data-exit-zero-buy][aria-disabled="true"] {
+  background: var(--hoh-navy) !important;
+  border-color: var(--hoh-navy) !important;
+  color: var(--hoh-white) !important;
+  opacity: .6 !important;
+  pointer-events: none;
+  cursor: default;
+}
+/* Keep the live restock action directly below the disabled purchase action. */
+.product-card .info .btn.hoh-restock-button {
+  margin-top: 8px;
+}
