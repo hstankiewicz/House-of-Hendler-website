@@ -10,7 +10,7 @@ window.SITE_CONFIG = {
 
   // Announcement bar (top of every page)
   announcement: [
-    "Discover the Palm Bunnies, The Parlor & Tortoise Thread Organizers",
+    "The Collected Wall — Preorders Now Open · February 2027",
   ],
 
   // Main shop link — used for hero CTAs
