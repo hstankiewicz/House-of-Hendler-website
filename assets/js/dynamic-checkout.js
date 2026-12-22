@@ -52,7 +52,23 @@
       if(!response.ok||!data.clientSecret||!data.sessionId) throw new Error(data.error||"Unable to start checkout.");
       sessionId=data.sessionId;
       // The validated customer is bound to this Stripe session; show the discount before payment.
-      if(welcome.welcomeCode) document.getElementById("welcome-summary").hidden=false;
+      if(welcome.welcomeCode) {
+        // Only display amounts already calculated by Stripe; never alter the payable amount.
+        const summary=document.getElementById("welcome-summary");
+        if(summary) summary.hidden=false;
+        const savings=data.welcomeSavings;
+        const panel=document.getElementById("welcome-savings");
+        const fields=["welcome-subtotal","welcome-discount","welcome-discounted-subtotal"].map(id=>document.getElementById(id));
+        if(panel && fields.every(Boolean) && Number.isSafeInteger(savings?.subtotalCents) &&
+          Number.isSafeInteger(savings?.discountCents) && savings.discountCents>0 && savings.discountCents<=savings.subtotalCents){
+          const money=cents=>"$"+(cents/100).toFixed(2);
+          fields[0].textContent=money(savings.subtotalCents);
+          fields[1].textContent="−"+money(savings.discountCents);
+          fields[2].textContent=money(savings.subtotalCents-savings.discountCents);
+          panel.hidden=false;
+          if(summary) summary.hidden=true;
+        }
+      }
       const stripe=Stripe(STRIPE_PUBLISHABLE_KEY);
       checkout=stripe.initCheckoutElementsSdk({clientSecret:data.clientSecret});
       const load=await checkout.loadActions();
