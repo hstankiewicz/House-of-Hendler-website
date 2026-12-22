@@ -85,6 +85,19 @@
       else if (action.add) notice = "";
       if (JSON.stringify(current) !== JSON.stringify(cart)) saveCart(cart);
       if (action.checkout && !messages.length && items(cart).length) {
+        // Store per-tab only; no personal data goes into the URL or cart inventory.
+        const welcomeCode = document.getElementById("welcome-code")?.value.trim() || "";
+        const welcomeEmail = document.getElementById("welcome-email")?.value.trim() || "";
+        if (welcomeCode) {
+          if (!document.getElementById("welcome-email")?.checkValidity() || !welcomeEmail) {
+            notice = "Enter the email address you subscribed with, or clear the welcome code.";
+            return;
+          }
+          try { sessionStorage.setItem("hoh-welcome-checkout", JSON.stringify({welcomeCode, welcomeEmail})); }
+          catch (_) { notice = "Unable to store your welcome code. Please try again."; return; }
+        } else {
+          try { sessionStorage.removeItem("hoh-welcome-checkout"); } catch (_) {}
+        }
         location.href = "checkout-dynamic.html";
       }
     } catch (_) {
@@ -122,6 +135,14 @@
       url.searchParams.delete("stock");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
     }
+    try {
+      const previous = JSON.parse(sessionStorage.getItem("hoh-welcome-checkout") || "{}");
+      if (previous.welcomeCode) {
+        document.getElementById("welcome-code").value=previous.welcomeCode;
+        document.getElementById("welcome-email").value=previous.welcomeEmail||"";
+        document.getElementById("house-list-discount").open=true;
+      }
+    } catch (_) {}
     render();
     refresh();
     setInterval(() => { if (!document.hidden) refresh(); }, 60000);

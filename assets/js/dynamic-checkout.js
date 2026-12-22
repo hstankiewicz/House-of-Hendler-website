@@ -41,11 +41,18 @@
     const payload=cartItems().map(({productId,quantity})=>({productId,quantity}));
     if(!payload.length){ loading.textContent="Add an item to your cart to check out."; return; }
     try {
-      const response=await fetch(api("/api/create-dynamic-checkout"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:payload})});
+      let welcome={};
+      try {
+        const entered=JSON.parse(sessionStorage.getItem("hoh-welcome-checkout")||"{}");
+        if(entered.welcomeCode && entered.welcomeEmail) welcome={welcomeCode:entered.welcomeCode,welcomeEmail:entered.welcomeEmail};
+      } catch(_) {}
+      const response=await fetch(api("/api/create-dynamic-checkout"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:payload,...welcome})});
       const data=await response.json();
       if(response.status===409 && /stock|inventory|availability|sold out/i.test(data.error||"")) { window.location.replace("cart.html?stock=changed"); return; }
       if(!response.ok||!data.clientSecret||!data.sessionId) throw new Error(data.error||"Unable to start checkout.");
       sessionId=data.sessionId;
+      // The validated customer is bound to this Stripe session; show the discount before payment.
+      if(welcome.welcomeCode) document.getElementById("welcome-summary").hidden=false;
       const stripe=Stripe(STRIPE_PUBLISHABLE_KEY);
       checkout=stripe.initCheckoutElementsSdk({clientSecret:data.clientSecret});
       const load=await checkout.loadActions();
