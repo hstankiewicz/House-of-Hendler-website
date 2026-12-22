@@ -31,6 +31,16 @@
       <span class="eyebrow">Your order</span>
       <h1>Your cart</h1>
       <div id="cart-items"></div>
+      <details id="house-list-discount" style="margin-top:18px">
+        <summary style="color:var(--hoh-navy);cursor:pointer;font-weight:600">Have a House List welcome code?</summary>
+        <div style="display:grid;gap:8px;max-width:360px;margin-top:12px">
+          <label for="welcome-code">Welcome code</label>
+          <input id="welcome-code" type="text" maxlength="28" autocomplete="off" style="font:inherit;padding:10px;border:1px solid #cfd3d8;text-transform:uppercase">
+          <label for="welcome-email">Email you subscribed with</label>
+          <input id="welcome-email" type="email" autocomplete="email" maxlength="254" style="font:inherit;padding:10px;border:1px solid #cfd3d8">
+          <p class="cart-note">10% off your first eligible retail merchandise order. Shipping is not discounted.</p>
+        </div>
+      </details>
       <div class="cart-footer">
         <div><div id="cart-subtotal" class="cart-subtotal"></div><div class="cart-note">Shipping will be added at checkout after your address is entered.</div></div>
         <div><a class="btn btn-navy" href="shop.html">Continue shopping</a> <button class="btn btn-pink" id="checkout-button" type="button">Checkout</button></div>
@@ -43,7 +53,7 @@
 <script src="assets/js/config.js?v=orderdesk-restock-20261219"></script>
 <script src="assets/js/main.js?v=20261009"></script>
 <script src="assets/js/cart-stock-limits.js?v=stock-cap-20261219"></script>
-<script src="assets/js/cart-page-rebuild.js?v=stock-cap-20261219"></script>
+<script src="assets/js/cart-page-rebuild.js?v=house-list-welcome-1"></script>
 <script src="assets/js/shop-navigation.js"></script>
 </body>
 </html>

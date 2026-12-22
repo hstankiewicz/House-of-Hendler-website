@@ -92,6 +92,15 @@ module.exports = async function handler(req, res) {
 
     const items = normalizeItems(req.body?.items);
     if (!items.length) return json(res, 400, { error: "Your cart is empty." });
+    // Optional welcome-discount branch only. Validate before reserving inventory.
+    let welcome = null;
+    if (req.body?.welcomeCode) {
+      try {
+        welcome = await require("../lib/house-list-welcome").resolveWelcome(secret, req.body.welcomeCode, req.body.welcomeEmail);
+      } catch (error) {
+        return json(res, error.code === "WELCOME_INVALID" ? 400 : 503, { error: error.code === "WELCOME_INVALID" ? error.message : "Welcome-code verification is temporarily unavailable. Return to your cart to try again or continue without the code." });
+      }
+    }
     const inventoryStore = require("../lib/parlor-inventory");
     // Keep Classic Tortoise closed in legacy mode; central mode reserves against Order Desk.
     if (!inventoryStore.central() && items.some(item => item.productId === "tortoise-classic")) return json(res, 409, { error: "Classic Tortoise is sold out. Please remove it from your cart." });
@@ -105,7 +114,14 @@ module.exports = async function handler(req, res) {
     params.set("permissions[update_shipping_details]", "server_only");
     params.set("shipping_address_collection[allowed_countries][0]", "US");
     params.set("automatic_tax[enabled]", "true");
-    params.set("customer_creation", "always");
+    if (welcome) {
+      params.set("customer", welcome.customerId);
+      params.set("customer_update[shipping]", "auto");
+      params.set("customer_update[address]", "auto");
+      params.set("discounts[0][promotion_code]", welcome.promotionId);
+    } else {
+      params.set("customer_creation", "always");
+    }
     params.set("metadata[sales_channel]", "retail_website_rebuild");
     params.set("metadata[needle_minder_count]", String(count));
     params.set("metadata[shipping_weight_oz]", String(weightOz));
