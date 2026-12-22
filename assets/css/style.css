@@ -822,3 +822,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   height: 100%;
   object-fit: contain;
 }
+
+/* Approved storefront backdrop: pale blush and crisp white cabana stripes.
+   Only page-level surfaces change; navigation, photo/card and form backgrounds remain intact. */
+body > main {
+  background-color: #fff !important;
+  background-image: repeating-linear-gradient(90deg, #faeaf0 0 24px, #fff 24px 48px) !important;
+}
+body > main > .hero,
+body.hoh-shop-refine > main > .hero,
+body > main > .section.bg-white,
+body > main > .section.bg-cream,
+body.hoh-shop-refine > main > .section.bg-cream,
+body > main > .section-tight.bg-white,
+body > main > .section-tight.bg-cream,
+body.hoh-shop-refine > main > .section-tight.bg-cream,
+body > main > .refresh-shop-title,
+body > main > .hoh-reviews,
+body > main > .refresh-newsletter,
+body > main > .split[style*="background:var(--hoh-cream)"],
+body > main > section[aria-label="Brand statement"] {
+  background-color: transparent !important;
+}
