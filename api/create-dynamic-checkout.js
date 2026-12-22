@@ -169,7 +169,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (reservationId) await inventoryStore.attach(reservationId, session.id);
-    return json(res, 200, { clientSecret: session.client_secret, sessionId: session.id, orderReference });
+    // Display-only totals from the Stripe Session; never change the charge or inventory hold.
+    const welcomeSavings = welcome && session.currency === "usd" &&
+      Number.isSafeInteger(session.amount_subtotal) && Number.isSafeInteger(session.total_details?.amount_discount) &&
+      session.total_details.amount_discount > 0 && session.total_details.amount_discount <= session.amount_subtotal
+      ? { subtotalCents: session.amount_subtotal, discountCents: session.total_details.amount_discount }
+      : null;
+    return json(res, 200, { clientSecret: session.client_secret, sessionId: session.id, orderReference, ...(welcomeSavings ? { welcomeSavings } : {}) });
   } catch (error) {
     console.error(error);
     return json(res, 500, { error: "Unable to start checkout." });
