@@ -5,6 +5,7 @@ const {workflow}=require('../lib/shipping-workflow');
 const {scan}=require('../lib/faire-readonly');
 const {classify,prior,listStates}=require('../lib/shipping-status');
 const {preflight,candidateKey}=require('../lib/inventory-cutover-preflight');
+const {prepare}=require('../lib/inventory-cutover-prepare');
 const HASH='b4190f81c22f896cc1c507b0ccaaee783368959e6364cfce80b86687e1ff84e9';
 const PATH='/api/shipping-admin';
 const hosts=new Set(['houseofhendler.com','www.houseofhendler.com','house-of-hendler-website.vercel.app']);
@@ -70,7 +71,7 @@ function page(res,content,status=200){
 function hidden(n,v){return '<input type="hidden" name="'+n+'" value="'+esc(v)+'">'}
 function form(action,content){return '<form method="post" action="'+PATH+'">'+hidden('action',action)+content+'</form>'}
 function home(res,msg=''){
- return page(res,(msg?'<p>'+esc(msg)+'</p>':'')+'<p>Website and accepted Faire orders. Print Etsy labels in Etsy.</p>'+form('list','<button>Load recent orders</button>')+'<hr>'+form('select','<label>Order source<select name="channel"><option value="stripe-checkout">Website / Stripe checkout</option><option value="faire">Faire</option></select></label>'+field('id','Order API ID')+'<button>Open order</button>')+'<p><small>No label is purchased by loading an order or requesting a quote. Existing Pirate Ship labels must be checked before buying.</small></p><hr><h2>Inventory transition</h2>'+form('inventory-preflight','<button>Verify inventory cutover</button>')+'<p><small>One-time read-only comparison. Order Desk stays active.</small></p>');
+ return page(res,(msg?'<p>'+esc(msg)+'</p>':'')+'<p>Website and accepted Faire orders. Print Etsy labels in Etsy.</p>'+form('list','<button>Load recent orders</button>')+'<hr>'+form('select','<label>Order source<select name="channel"><option value="stripe-checkout">Website / Stripe checkout</option><option value="faire">Faire</option></select></label>'+field('id','Order API ID')+'<button>Open order</button>')+'<p><small>No label is purchased by loading an order or requesting a quote. Existing Pirate Ship labels must be checked before buying.</small></p><hr><h2>Inventory transition</h2>'+form('inventory-preflight','<button>Verify inventory cutover</button>')+'<p><small>One-time read-only comparison. Order Desk stays active.</small></p>'+form('inventory-final-prepare','<button>Prepare final inventory switch</button>')+'<p><small>Reconcile the corrected baseline once and verify Etsy and Faire can save the same stock quantity. No labels, charges, stock additions or Order Desk changes.</small></p>');
 }
 async function orderPage(res,o,flow,msg=''){
  const old=await flow.get(o),id=hidden('channel',o.channel)+hidden('id',o.orderId);
@@ -113,6 +114,12 @@ async function handler(req,res){
   }
   if(method==='GET')return home(res);
   if(method!=='POST')return res.status(405).end();
+  if(b.action==='inventory-final-prepare'){
+   const {report:r,proof}=await prepare({command,env});
+   console.info('HOH_FINAL_PREPARE '+JSON.stringify({candidateReady:r.candidateReady,baselineOrders:r.baselineOrders,trackerUnits:r.trackerUnits,differences:r.differences,blockers:r.blockers,proof}));
+   const passed=r.candidateReady&&proof?.etsy==='verified'&&proof?.faire==='verified'&&!proof.error;
+   return page(res,'<h2>Final inventory preparation</h2><p>Baseline: '+r.trackerUnits+' sellable units. '+r.baselineOrders+' historical orders matched without duplicate deductions.</p>'+(r.differences.length?r.differences.map(d=>'<p>'+esc(d.channel+' / '+d.sku)+': expected '+d.expected+', observed '+esc(d.actual)+'</p>').join(''):'<p>Inventory counts match.</p>')+(r.blockers.length?'<p>Needs review: '+esc(r.blockers.join(', '))+'</p>':'')+(proof?'<p>Etsy write/readback: '+esc(proof.etsy)+'</p><p>Faire write/readback: '+esc(proof.faire)+'</p>'+(proof.error?'<p>Stopped: '+esc(proof.error)+'</p>':''):'')+'<p><b>'+(passed?'Preparation passed. Order Desk remains active until the controlled handover.':'Not ready to switch; Order Desk remains active.')+'</b></p><a href="'+PATH+'">Back</a>');
+  }
   if(b.action==='inventory-preflight'){
    const r=await preflight({command,env});
    console.info('HOH_CUTOVER '+JSON.stringify({candidateReady:r.candidateReady,checks:r.checks,differences:r.differences,orderReview:r.orderReview,blockers:r.blockers,baselineOrders:r.baselineOrders,trackerUnits:r.trackerUnits}));
