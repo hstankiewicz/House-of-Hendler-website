@@ -11,6 +11,7 @@ test('classifies old unknowns, new orders, labels, carrier scan, and Faire shipm
  assert.equal(classify(stripe,{status:'purchased',carrierStatus:'delivered'}).group,'completed');
  assert.equal(classify(stripe,{status:'purchase-pending'}).group,'review');
  assert.equal(classify({channel:'faire',state:'PROCESSING',shipments:[{}]},null).group,'review');
+ assert.deepEqual(classify({channel:'faire',state:'PRE_TRANSIT',shipments:[{}]},null),{group:'labeled',label:'Label purchased · awaiting carrier scan (Faire)',open:false});
  assert.equal(classify({channel:'faire',state:'DELIVERED',shipments:[{}]},{status:'purchased'}).group,'completed');
  assert.equal(Object.values(known).filter(x=>x==='shipped').length,4);
 });

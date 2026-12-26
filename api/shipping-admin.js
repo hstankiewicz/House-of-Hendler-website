@@ -116,7 +116,7 @@ async function handler(req,res){
   if(method!=='POST')return res.status(405).end();
   if(b.action==='inventory-final-prepare'){
    const {report:r,proof}=await prepare({command,env});
-   console.info('HOH_FINAL_PREPARE '+JSON.stringify({candidateReady:r.candidateReady,baselineOrders:r.baselineOrders,trackerUnits:r.trackerUnits,differences:r.differences,blockers:r.blockers,proof}));
+   console.info('HOH_FINAL_PREPARE '+JSON.stringify({candidateReady:r.candidateReady,baselineOrders:r.baselineOrders,trackerUnits:r.trackerUnits,differences:r.differences,orderReview:r.orderReview,blockers:r.blockers,proof}));
    const passed=r.candidateReady&&proof?.etsy==='verified'&&proof?.faire==='verified'&&!proof.error;
    return page(res,'<h2>Final inventory preparation</h2><p>Baseline: '+r.trackerUnits+' sellable units. '+r.baselineOrders+' historical orders matched without duplicate deductions.</p>'+(r.differences.length?r.differences.map(d=>'<p>'+esc(d.channel+' / '+d.sku)+': expected '+d.expected+', observed '+esc(d.actual)+'</p>').join(''):'<p>Inventory counts match.</p>')+(r.blockers.length?'<p>Needs review: '+esc(r.blockers.join(', '))+'</p>':'')+(proof?'<p>Etsy write/readback: '+esc(proof.etsy)+'</p><p>Faire write/readback: '+esc(proof.faire)+'</p>'+(proof.error?'<p>Stopped: '+esc(proof.error)+'</p>':''):'')+'<p><b>'+(passed?'Preparation passed. Order Desk remains active until the controlled handover.':'Not ready to switch; Order Desk remains active.')+'</b></p><a href="'+PATH+'">Back</a>');
   }
