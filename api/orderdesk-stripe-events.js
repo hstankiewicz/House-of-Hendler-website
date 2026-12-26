@@ -117,6 +117,16 @@ async function handler(req,res) {
       if(['applied','duplicate'].includes(result.status)) await require('../lib/replacement-marketplaces').sync(ledger.command,env);
       return finish(['applied','duplicate'].includes(result.status)?200:409,{status:result.status});
     }
+    if(type==='invoice'&&env.HOH_REPLACEMENT_MODE==='live'){
+      const ledger=require('../lib/parlor-inventory'),R=require('../lib/replacement-checkout'),E=require('../lib/replacement-stock-engine');
+      if(ledger.replacementMode!=='live')return finish(503,{status:'replacement-not-active'});
+      const page=await stripeGet('invoice_payments?invoice='+encodeURIComponent(id)+'&limit=10',env.ORDERDESK_STRIPE_READ_KEY);
+      const paid=page.data?.filter(p=>p.status==='paid'&&p.payment?.type==='payment_intent');
+      if(page.has_more||paid?.length!==1)return finish(409,{status:'invoice-payment-review'});
+      const event=R.paidInvoiceEvent(obj,lines,paid[0]),result=await E.transact(R.storeFor(ledger.command,env),s=>E.apply(s,event));
+      if(['applied','duplicate'].includes(result.status))await require('../lib/replacement-marketplaces').sync(ledger.command,env);
+      return finish(['applied','duplicate'].includes(result.status)?200:409,{status:result.status});
+    }
     const order=buildOrder(type,obj,lines);
     // Default mode is dry-run, and cannot create an Order Desk record.
     if(env.ORDERDESK_LIVE_WRITE!=='true') return finish(200,{status:'dry_run',source_id:order.source_id,items:order.order_items.map(i=>({code:i.code,quantity:i.quantity}))});

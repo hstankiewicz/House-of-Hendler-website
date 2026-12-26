@@ -16,13 +16,14 @@ async function command(args,env=process.env){
 async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  const env=process.env;
- if(req.method==='GET'&&env.VERCEL_ENV==='production'&&env.HOH_REPLACEMENT_MODE==='live'&&env.CRON_SECRET&&req.headers.authorization==='Bearer '+env.CRON_SECRET){
-  try{await require('../lib/replacement-marketplaces').ingestFaire(command,env);return res.status(204).end()}catch{console.warn('HOH_MARKETPLACES reconciliation-hold');return res.status(503).end()}
+ if(req.method==='GET'&&env.VERCEL_ENV==='production'&&env.CRON_SECRET&&req.headers.authorization==='Bearer '+env.CRON_SECRET){
+  if(env.HOH_REPLACEMENT_MODE!=='live')return res.status(204).end();
+  try{await require('../lib/replacement-marketplaces').reconcileAll(command,env);return res.status(204).end()}catch{console.warn('HOH_MARKETPLACES reconciliation-hold');return res.status(503).end()}
  }
  if(env.VERCEL_ENV!=='production'||env.HOH_ETSY_SHADOW_EVENTS!=='true'||!env.ETSY_WEBHOOK_SIGNING_SECRET)return res.status(404).end();
  if(req.method!=='POST')return res.status(405).end();
  let raw,event;
- try{raw=await rawBody(req);if(!E.verified(raw,req.headers,env.ETSY_WEBHOOK_SIGNING_SECRET))return res.status(401).end();event=JSON.parse(raw)}catch{return res.status(400).end()}
+ try{raw=await rawBody(req);if(![env.ETSY_WEBHOOK_SIGNING_SECRET,env.ETSY_WEBHOOK_CANCELED_SECRET].filter(Boolean).some(secret=>E.verified(raw,req.headers,secret)))return res.status(401).end();event=JSON.parse(raw);if(event.event_type==='order.canceled'&&env.ETSY_WEBHOOK_CANCELED_SECRET&&!E.verified(raw,req.headers,env.ETSY_WEBHOOK_CANCELED_SECRET))return res.status(401).end();if(event.event_type==='order.paid'&&!E.verified(raw,req.headers,env.ETSY_WEBHOOK_SIGNING_SECRET))return res.status(401).end()}catch{return res.status(400).end()}
  if(!['order.paid','order.canceled'].includes(event?.event_type))return res.status(204).end();
  try{
   const credentials=await session(env,{command});

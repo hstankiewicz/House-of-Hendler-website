@@ -4,6 +4,7 @@ const {stripeOrder,faireOrder}=require('../lib/shipping-order');
 const {workflow}=require('../lib/shipping-workflow');
 const {scan}=require('../lib/faire-readonly');
 const {classify,prior,listStates}=require('../lib/shipping-status');
+const {preflight,candidateKey}=require('../lib/inventory-cutover-preflight');
 const HASH='b4190f81c22f896cc1c507b0ccaaee783368959e6364cfce80b86687e1ff84e9';
 const PATH='/api/shipping-admin';
 const hosts=new Set(['houseofhendler.com','www.houseofhendler.com','house-of-hendler-website.vercel.app']);
@@ -69,7 +70,7 @@ function page(res,content,status=200){
 function hidden(n,v){return '<input type="hidden" name="'+n+'" value="'+esc(v)+'">'}
 function form(action,content){return '<form method="post" action="'+PATH+'">'+hidden('action',action)+content+'</form>'}
 function home(res,msg=''){
- return page(res,(msg?'<p>'+esc(msg)+'</p>':'')+'<p>Website and accepted Faire orders. Print Etsy labels in Etsy.</p>'+form('list','<button>Load recent orders</button>')+'<hr>'+form('select','<label>Order source<select name="channel"><option value="stripe-checkout">Website / Stripe checkout</option><option value="faire">Faire</option></select></label>'+field('id','Order API ID')+'<button>Open order</button>')+'<p><small>No label is purchased by loading an order or requesting a quote. Existing Pirate Ship labels must be checked before buying.</small></p>');
+ return page(res,(msg?'<p>'+esc(msg)+'</p>':'')+'<p>Website and accepted Faire orders. Print Etsy labels in Etsy.</p>'+form('list','<button>Load recent orders</button>')+'<hr>'+form('select','<label>Order source<select name="channel"><option value="stripe-checkout">Website / Stripe checkout</option><option value="faire">Faire</option></select></label>'+field('id','Order API ID')+'<button>Open order</button>')+'<p><small>No label is purchased by loading an order or requesting a quote. Existing Pirate Ship labels must be checked before buying.</small></p><hr><h2>Inventory transition</h2>'+form('inventory-preflight','<button>Verify inventory cutover</button>')+'<p><small>One-time read-only comparison. Order Desk stays active.</small></p>');
 }
 async function orderPage(res,o,flow,msg=''){
  const old=await flow.get(o),id=hidden('channel',o.channel)+hidden('id',o.orderId);
@@ -112,6 +113,12 @@ async function handler(req,res){
   }
   if(method==='GET')return home(res);
   if(method!=='POST')return res.status(405).end();
+  if(b.action==='inventory-preflight'){
+   const r=await preflight({command,env});
+   console.info('HOH_CUTOVER '+JSON.stringify({candidateReady:r.candidateReady,checks:r.checks,differences:r.differences,orderReview:r.orderReview,blockers:r.blockers,baselineOrders:r.baselineOrders,trackerUnits:r.trackerUnits}));
+   const details=Object.entries(r.checks).map(([name,c])=>'<p><b>'+esc(name)+'</b>: '+(c.ok?'Checked':'Needs review')+' · '+esc(Object.entries(c).filter(([k])=>k!=='ok').map(([k,v])=>k+': '+v).join(', '))+'</p>').join('');
+   return page(res,'<h2>Inventory cutover check</h2><p>Tracker baseline: '+r.trackerUnits+' sellable units. Matched '+r.baselineOrders+' provider orders without deducting them again.</p>'+details+(r.differences.length?'<h2>Stock differences</h2>'+r.differences.map(d=>'<p>'+esc(d.channel+' / '+d.sku)+': expected '+d.expected+', observed '+esc(d.actual)+'</p>').join(''):'')+(r.blockers.length?'<h2>Needs review</h2><p>'+esc(r.blockers.join(', '))+'</p>':'<p>Baseline agrees. Candidate prepared for controlled switch.</p>')+'<p><b>No marketplace stock or Order Desk settings were changed.</b></p><a href="'+PATH+'">Back</a>');
+  }
   if(b.action==='list'){
    const [s,f]=await Promise.allSettled([stripe('checkout/sessions?status=complete&limit=100&created[gte]='+Math.floor(Date.now()/1000-45*86400)),scan('orders',{token:env.FAIRE_ACCESS_TOKEN,updatedAtMin:new Date(Date.now()-45*86400000).toISOString(),maxPages:3})]);
    const orders=[];
