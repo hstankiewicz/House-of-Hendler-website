@@ -36,6 +36,7 @@ async function handler(req,res){
    if(ev.review&&event.event_type!=='order.canceled')throw Error('etsy-order-review');
    const r=await transact(store,s=>apply(s,{channel:'etsy',id,createdAtMs:ev.createdAtMs,confirmedPaid:ev.confirmedPaid,items:ev.items,cancelled:event.event_type==='order.canceled'}));
    if(!['applied','duplicate'].includes(r.status))throw Error('etsy-order-review');
+   await require('../lib/replacement-marketplaces').ingestFaire(command,env,{syncAfter:false});
    await require('../lib/replacement-marketplaces').sync(command,env);
   }
   console.info('HOH_ETSY_SHADOW '+status);

@@ -114,7 +114,7 @@ async function handler(req,res) {
       const ledger=require('../lib/parlor-inventory');
       if(ledger.replacementMode!=='live')return finish(503,{status:'replacement-not-active'});
       const result=await ledger.paid(obj,lines);
-      if(['applied','duplicate'].includes(result.status)) await require('../lib/replacement-marketplaces').sync(ledger.command,env);
+      if(['applied','duplicate'].includes(result.status)) {await require('../lib/replacement-marketplaces').ingestFaire(ledger.command,env,{syncAfter:false});await require('../lib/replacement-marketplaces').sync(ledger.command,env);}
       return finish(['applied','duplicate'].includes(result.status)?200:409,{status:result.status});
     }
     if(type==='invoice'&&env.HOH_REPLACEMENT_MODE==='live'){
@@ -124,13 +124,15 @@ async function handler(req,res) {
       const paid=page.data?.filter(p=>p.status==='paid'&&p.payment?.type==='payment_intent');
       if(page.has_more||paid?.length!==1)return finish(409,{status:'invoice-payment-review'});
       const event=R.paidInvoiceEvent(obj,lines,paid[0]),result=await E.transact(R.storeFor(ledger.command,env),s=>E.apply(s,event));
-      if(['applied','duplicate'].includes(result.status))await require('../lib/replacement-marketplaces').sync(ledger.command,env);
+      if(['applied','duplicate'].includes(result.status)){await require('../lib/replacement-marketplaces').ingestFaire(ledger.command,env,{syncAfter:false});await require('../lib/replacement-marketplaces').sync(ledger.command,env);}
       return finish(['applied','duplicate'].includes(result.status)?200:409,{status:result.status});
     }
     const order=buildOrder(type,obj,lines);
     // Default mode is dry-run, and cannot create an Order Desk record.
     if(env.ORDERDESK_LIVE_WRITE!=='true') return finish(200,{status:'dry_run',source_id:order.source_id,items:order.order_items.map(i=>({code:i.code,quantity:i.quantity}))});
     if(!env.ORDERDESK_STORE_ID||!env.ORDERDESK_API_KEY) return finish(503,{error:'Order Desk not configured'});
+    const legacyControl=await require('../lib/parlor-inventory').command(['GET','hoh:inventory:replacement:v2:live:control']);
+    if(legacyControl)return finish(503,{status:'old-writer-disabled'});
     const result=await submit(order,env);
     if(type==='checkout' && obj.metadata?.hoh_hold_version==='central-v1'){
       const ledger=require('../lib/parlor-inventory');

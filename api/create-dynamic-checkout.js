@@ -144,7 +144,7 @@ module.exports = async function handler(req, res) {
 
     const reservationId = limitedItems.length ? crypto.randomUUID() : null;
     if (reservationId) {
-      try { await inventoryStore.reconcile(secret); await inventoryStore.reserve(reservationId, limitedItems); }
+      try { if(inventoryStore.replacementMode==='live')await require('../lib/replacement-marketplaces').ingestFaire(inventoryStore.command,process.env); await inventoryStore.reconcile(secret); await inventoryStore.reserve(reservationId, limitedItems); }
       catch (error) { return json(res, error.code === "OUT_OF_STOCK" ? 409 : 503, { error: error.code === "OUT_OF_STOCK" ? "A selected item has insufficient stock. Please update your cart." : "Stock reservations are temporarily unavailable. Please try again later." }); }
       params.set("metadata[parlor_reservation_id]", reservationId);
       if(inventoryStore.replacementMode) {
