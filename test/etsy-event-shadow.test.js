@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{createHmac}=require('node:crypto');
+const E=require('../lib/etsy-event-shadow');
+const key=Buffer.alloc(32,7),secret='whsec_'+key.toString('base64');
+const event={event_type:'order.paid',shop_id:'123',resource_url:'https://api.etsy.com/v3/application/shops/123/receipts/456'};
+const raw=Buffer.from(JSON.stringify(event)),t='1000',id='msg_1';
+const h={'webhook-id':id,'webhook-timestamp':t,'webhook-signature':'v1,'+createHmac('sha256',key).update(id+'.'+t+'.').update(raw).digest('base64')};
+test('checks exact signed bytes, signature, account, resource and freshness',()=>{assert.equal(E.verified(raw,h,secret,1000),true);assert.equal(E.verified(Buffer.concat([raw,Buffer.from(' ')]),h,secret,1000),false);assert.equal(E.verified(raw,h,secret,1301),false);assert.equal(E.resource(event,'123'),'456');assert.throws(()=>E.resource({...event,resource_url:event.resource_url+'?x=1'},'123'));assert.throws(()=>E.resource(event,'789'))});
+test('durable evidence is idempotent and conflicts require review, no inventory keys',async()=>{const db=new Map();const command=async a=>{assert.equal(a[0],'EVAL');assert.match(a[3],/^hoh:inventory:etsy-shadow:v1:/);const k=a[3],p=db.get(k);if(!p){db.set(k,a[5]);return 1}if(p===a[5])return 0;db.set(a[4],'1');return -1};const e={order:'a',kind:'order.paid',items:[{productId:'blue',quantity:1}]};assert.equal(await E.record(command,e),'recorded');assert.equal(await E.record(command,e),'duplicate');assert.equal(await E.record(command,{...e,items:[{productId:'blue',quantity:2}]}),'review')});
+test('unknown lines and cancellation never get treated as paid stock events',()=>{assert.equal(E.normalized({receipt_id:'456'},'order.paid','456').review,true);assert.equal(E.normalized({receipt_id:'456'},'order.canceled','456').reason,'cancellation-review');assert.throws(()=>E.normalized({receipt_id:'457'},'order.paid','456'))});

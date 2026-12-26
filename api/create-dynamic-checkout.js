@@ -102,6 +102,7 @@ module.exports = async function handler(req, res) {
       }
     }
     const inventoryStore = require("../lib/parlor-inventory");
+    if(inventoryStore.replacementMode && !secret.startsWith(inventoryStore.replacementMode==="test"?"sk_test_":"sk_live_"))return json(res,503,{error:"Inventory test mode is not configured."});
     // Keep Classic Tortoise closed in legacy mode; central mode reserves against Order Desk.
     if (!inventoryStore.central() && items.some(item => item.productId === "tortoise-classic")) return json(res, 409, { error: "Classic Tortoise is sold out. Please remove it from your cart." });
     const limitedItems = inventoryStore.central() ? inventoryStore.components(items) : items.filter(item => item.product.limitedInventory);
@@ -146,7 +147,10 @@ module.exports = async function handler(req, res) {
       try { await inventoryStore.reconcile(secret); await inventoryStore.reserve(reservationId, limitedItems); }
       catch (error) { return json(res, error.code === "OUT_OF_STOCK" ? 409 : 503, { error: error.code === "OUT_OF_STOCK" ? "A selected item has insufficient stock. Please update your cart." : "Stock reservations are temporarily unavailable. Please try again later." }); }
       params.set("metadata[parlor_reservation_id]", reservationId);
-      if(inventoryStore.central())params.set("metadata[hoh_hold_version]", "central-v1");
+      if(inventoryStore.replacementMode) {
+        params.set("metadata[hoh_hold_version]", "replacement-v2");
+        if(inventoryStore.replacementMode==="test")params.set("metadata[hoh_test_record]", "inventory-replacement");
+      } else if(inventoryStore.central())params.set("metadata[hoh_hold_version]", "central-v1");
     }
     const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
@@ -161,7 +165,7 @@ module.exports = async function handler(req, res) {
     const session = await stripeResponse.json();
     if (!stripeResponse.ok || !session.client_secret || !session.id) {
       // A definitive Stripe rejection cannot be paid, so restore the reservation.
-      if (reservationId && stripeResponse.status >= 400 && stripeResponse.status < 500) {
+      if (reservationId && [400,401,403,404,422].includes(stripeResponse.status)) {
         await inventoryStore.release(reservationId);
       }
       console.error("Stripe dynamic checkout error", session?.error?.message || session);

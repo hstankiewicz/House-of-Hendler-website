@@ -1,0 +1,31 @@
+'use strict';
+const E=require('../lib/etsy-event-shadow'),{session}=require('../lib/etsy-session');
+const config={api:{bodyParser:false}};
+async function rawBody(req){
+ if(typeof req[Symbol.asyncIterator]!=='function'){if(Buffer.isBuffer(req.body))return req.body;throw Error('raw-body-unavailable')}
+ const chunks=[];let size=0;
+ for await(const part of req){const b=Buffer.isBuffer(part)?part:Buffer.from(part);size+=b.length;if(size>65536)throw Error('body-too-large');chunks.push(b)}
+ return Buffer.concat(chunks);
+}
+async function command(args,env=process.env){
+ const url=env.KV_REST_API_URL||env.UPSTASH_REDIS_REST_URL,token=env.KV_REST_API_TOKEN||env.UPSTASH_REDIS_REST_TOKEN;
+ if(!url||!token)throw Error('storage-unavailable');
+ const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(5000),redirect:'error'});
+ const b=await r.json();if(!r.ok||b.error)throw Error('storage-unavailable');return b.result;
+}
+async function handler(req,res){
+ res.setHeader('Cache-Control','no-store');
+ const env=process.env;
+ if(env.VERCEL_ENV!=='production'||env.HOH_ETSY_SHADOW_EVENTS!=='true'||!env.ETSY_WEBHOOK_SIGNING_SECRET)return res.status(404).end();
+ if(req.method!=='POST')return res.status(405).end();
+ let raw,event;
+ try{raw=await rawBody(req);if(!E.verified(raw,req.headers,env.ETSY_WEBHOOK_SIGNING_SECRET))return res.status(401).end();event=JSON.parse(raw)}catch{return res.status(400).end()}
+ if(!['order.paid','order.canceled'].includes(event?.event_type))return res.status(204).end();
+ try{
+  const credentials=await session(env,{command});
+  const status=await E.ingest({event,credentials,command});
+  console.info('HOH_ETSY_SHADOW '+status);
+  return res.status(204).end();
+ }catch{console.warn('HOH_ETSY_SHADOW intake-failed');return res.status(503).end()}
+}
+module.exports=handler;module.exports.config=config;

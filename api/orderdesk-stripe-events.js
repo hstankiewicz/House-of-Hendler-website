@@ -110,6 +110,12 @@ async function handler(req,res) {
     // Review cases remain retryable until a human deals with them; never silently mark synced.
     if(state!=='eligible') return finish(state==='not_paid'||state==='not_live'?200:409,{status:state});
     const lines=await readLines(base+(type==='checkout'?'/line_items':'/lines'),env.ORDERDESK_STRIPE_READ_KEY);
+    if(type==='checkout' && obj.metadata?.hoh_hold_version==='replacement-v2'){
+      const ledger=require('../lib/parlor-inventory');
+      if(ledger.replacementMode!=='live')return finish(503,{status:'replacement-not-active'});
+      const result=await ledger.paid(obj,lines);
+      return finish(['applied','duplicate'].includes(result.status)?200:409,{status:result.status});
+    }
     const order=buildOrder(type,obj,lines);
     // Default mode is dry-run, and cannot create an Order Desk record.
     if(env.ORDERDESK_LIVE_WRITE!=='true') return finish(200,{status:'dry_run',source_id:order.source_id,items:order.order_items.map(i=>({code:i.code,quantity:i.quantity}))});
