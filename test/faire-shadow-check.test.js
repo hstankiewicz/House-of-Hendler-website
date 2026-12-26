@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {summarize,permitted,run}=require('../api/faire-shadow-check');
+const {summarize,permitted,run}=require('../lib/diagnostics/faire-shadow-check');
 test('diagnostic unavailable in production or unrelated preview branch',()=>{
  assert.equal(permitted({VERCEL_ENV:'production',VERCEL_GIT_COMMIT_REF:'inventory-shadow-replacement',FAIRE_ACCESS_TOKEN:'x'}),false);
  assert.equal(permitted({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'unrelated',FAIRE_ACCESS_TOKEN:'x'}),false);

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {run,permitted}=require('../api/etsy-shadow-check');
+const {run,permitted}=require('../lib/diagnostics/etsy-shadow-check');
 const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'inventory-shadow-replacement',ETSY_API_KEY:'examplekeyexamplekey1234',ETSY_SHARED_SECRET:'examplesharersecretexample'};
 test('preview only, exact branch, no missing credentials',()=>{
  assert.equal(permitted(env),true);
