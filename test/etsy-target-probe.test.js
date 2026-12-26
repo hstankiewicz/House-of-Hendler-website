@@ -1,0 +1,4 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {run}=require('../api/etsy-live-probe');
+test('one receipt only, no inventory writes, production-only and one-use lock',async()=>{const env={VERCEL_ENV:'production',ETSY_API_KEY:'key',ETSY_SHARED_SECRET:'secret',ETSY_TOKEN_ENCRYPTION_KEY:'enc'};let attempts=0;let read=0;const options={now:1,id:'123',command:async a=>{assert.equal(a[0],'SET');return ++attempts===1?'OK':null},authorize:async()=>({refreshed:true}),read:async(c,id)=>{assert.equal(id,'123');read++;return {receipt:{paid:true},listings:[]}}};assert.equal((await run(env,options)).state,'finished');assert.equal((await run(env,options)).state,'already-run');assert.equal((await run({...env,VERCEL_ENV:'preview'},options)).state,'unavailable');assert.equal(read,1)});
