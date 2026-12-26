@@ -9,11 +9,26 @@ const hosts=new Set(['houseofhendler.com','www.houseofhendler.com','house-of-hen
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+(n/100).toFixed(2);
 const sign=(s,env)=>createHmac('sha256',env.CRON_SECRET).update(s).digest('hex');
-const eq=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+const eq=(a,b)=>typeof a==='string'&&typeof b==='string'&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+function cookie(req,name){return (req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>v.startsWith(name+'='))?.slice(name.length+1)}
 function authenticated(req,env){
- const v=(req.headers.cookie||'').split(';').map(v=>v.trim()).find(v=>v.startsWith('hoh_shipping='))?.slice(13);
+ const v=cookie(req,'hoh_shipping');
  const [exp,nonce,sig]=String(v||'').split('.');
  return /^\d{13}$/.test(exp)&&Number(exp)>Date.now()&&/^[a-f0-9]{32}$/.test(nonce||'')&&eq(sig,sign(exp+'.'+nonce,env));
+}
+function csrf(req,res,env,loggedIn){
+ const name='hoh_shipping_pre';
+ let v=loggedIn?cookie(req,'hoh_shipping'):cookie(req,name);
+ if(!loggedIn){
+  const [exp,nonce,sig]=String(v||'').split('.');
+  if(!/^\d{13}$/.test(exp)||Number(exp)<=Date.now()||! /^[a-f0-9]{32}$/.test(nonce||'')||!eq(sig,sign('pre:'+exp+'.'+nonce,env))){
+   const raw=String(Date.now()+15*60000)+'.'+randomBytes(16).toString('hex');
+   v=raw+'.'+sign('pre:'+raw,env);
+   res.setHeader('Set-Cookie',name+'='+v+'; Path='+PATH+'; HttpOnly; Secure; SameSite=Strict; Max-Age=900');
+   if(req.method==='POST')return null;
+  }
+ }
+ return sign('csrf:'+v,env);
 }
 async function command(args){
  const e=process.env,url=e.KV_REST_API_URL||e.UPSTASH_REDIS_REST_URL,token=e.KV_REST_API_TOKEN||e.UPSTASH_REDIS_REST_TOKEN;
@@ -47,6 +62,7 @@ async function resolve(channel,id){
 const field=(n,l,d='',type='text')=>'<label>'+l+'<input name="'+n+'" type="'+type+'" value="'+esc(d)+'" required></label>';
 function page(res,content,status=200){
  res.setHeader('Content-Type','text/html; charset=utf-8');
+ if(res.hohCsrf)content=content.replaceAll('<form method="post" action="'+PATH+'">','<form method="post" action="'+PATH+'">'+hidden('csrf',res.hohCsrf));
  return res.status(status).end('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>House of Hendler | Shipping</title><style>body{font:16px system-ui;color:#18304b;margin:0;background:#f9f7f8}main{max-width:700px;margin:24px auto;padding:24px;background:white;border:1px solid #efdce4;border-radius:16px}h1{font:32px Georgia}h2{font-size:20px}label{display:block;margin:12px 0}input:not([type=checkbox]),select{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #b9bfc6;border-radius:6px;font:inherit}button{background:#18304b;color:white;padding:12px 18px;border:0;border-radius:8px;font:inherit;cursor:pointer}a{color:#18304b}small{color:#5c6370}hr{border:0;border-top:1px solid #ecd9e0;margin:22px 0}fieldset{border:1px solid #edd8e2;border-radius:8px}</style></head><body><main><h1>House of Hendler</h1><h2>Shipping</h2>'+content+'</main></body></html>');
 }
 function hidden(n,v){return '<input type="hidden" name="'+n+'" value="'+esc(v)+'">'}
@@ -70,14 +86,20 @@ async function orderPage(res,o,flow,msg=''){
 }
 async function handler(req,res){
  const env=process.env,host=String(req.headers.host||'').toLowerCase();
- res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+ res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
  if(env.VERCEL_ENV!=='production'||!env.CRON_SECRET||!hosts.has(host))return res.status(404).end('Not available');
  const method=req.method;
- if(method==='POST'&&req.headers.origin!=='https://'+host)return res.status(403).end('Invalid origin');
  const b=bodyOf(req);
  try{
-  if(!authenticated(req,env)){
+  const loggedIn=authenticated(req,env);
+  res.hohCsrf=csrf(req,res,env,loggedIn);
+  // Safari can omit Origin or send null; a signed first-party form token is
+  // still required for every POST. Explicit foreign origins are always rejected.
+  const origin=req.headers.origin;
+  if(method==='POST'&&((origin&&origin!=='null'&&origin!=='https://'+host)||!res.hohCsrf||!eq(b.csrf,res.hohCsrf)))
+   return page(res,'<p>This sign-in form has expired or was opened from another site.</p><a href="'+PATH+'">Open shipping dashboard again</a>',403);
+  if(!loggedIn){
    if(method==='POST'&&b.action==='login'&&typeof b.code==='string'&&b.code.length<=100&&eq(createHash('sha256').update(b.code).digest('hex'),HASH)){
     const s=String(Date.now()+8*3600000)+'.'+randomBytes(16).toString('hex');
     res.setHeader('Set-Cookie','hoh_shipping='+s+'.'+sign(s,env)+'; Path='+PATH+'; HttpOnly; Secure; SameSite=Strict; Max-Age=28800');return res.status(303).setHeader('Location',PATH).end();
