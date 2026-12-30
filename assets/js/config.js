@@ -10,7 +10,7 @@ window.SITE_CONFIG = {
 
   // Announcement bar (top of every page)
   announcement: [
-    "The Collected Wall — Preorders Now Open · February 2027",
+    "The Collected Wall — Explore the collection",
   ],
 
   // Main shop link — used for hero CTAs
@@ -25,6 +25,13 @@ window.SITE_CONFIG = {
   wholesaleNotificationEmail: "heather@houseofhendler.com",
 
   products: [
+    {"id": "collected-wall-green-cabbage", "name": "Green Cabbage Plate Needle Minder", "price": "$32.00", "unitAmount": 3200, "image": "assets/img/collected-wall-green-cabbage.png", "alt": "Green Cabbage Plate Needle Minder", "etsyUrl": "cart.html?add=collected-wall-green-cabbage", "collection": "collected-wall", "approved": true},
+    {"id": "collected-wall-pink-cabbage", "name": "Pink Cabbage Plate Needle Minder", "price": "$32.00", "unitAmount": 3200, "image": "assets/img/collected-wall-pink-cabbage.png", "alt": "Pink Cabbage Plate Needle Minder", "etsyUrl": "cart.html?add=collected-wall-pink-cabbage", "collection": "collected-wall", "approved": true},
+    {"id": "collected-wall-rose-medallion", "name": "Rose Medallion Canton Plate Needle Minder", "price": "$32.00", "unitAmount": 3200, "image": "assets/img/collected-wall-rose-medallion.png", "alt": "Rose Medallion Canton Plate Needle Minder", "etsyUrl": "cart.html?add=collected-wall-rose-medallion", "collection": "collected-wall", "approved": true},
+    {"id": "collected-wall-bok-choy", "name": "Bok Choy Butterfly Plate Needle Minder", "price": "$32.00", "unitAmount": 3200, "image": "assets/img/collected-wall-bok-choy-butterfly.png", "alt": "Bok Choy Butterfly Plate Needle Minder", "etsyUrl": "cart.html?add=collected-wall-bok-choy", "collection": "collected-wall", "approved": true},
+    {"id": "collected-wall-oyster-plate", "name": "Oyster Plate Needle Minder", "price": "$32.00", "unitAmount": 3200, "image": "assets/img/collected-wall-oyster-plate.png", "alt": "Oyster Plate Needle Minder", "etsyUrl": "cart.html?add=collected-wall-oyster-plate", "collection": "collected-wall", "approved": true},
+    {"id": "collected-wall-tobacco-leaf", "name": "Tobacco Leaf Plate Needle Minder", "price": "$32.00", "unitAmount": 3200, "image": "assets/img/collected-wall-tobacco-leaf.png", "alt": "Tobacco Leaf Plate Needle Minder", "etsyUrl": "cart.html?add=collected-wall-tobacco-leaf", "collection": "collected-wall", "approved": true},
+
     {
       id: "pink",
       name: "Palm Bunny Pink",

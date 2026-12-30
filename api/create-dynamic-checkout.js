@@ -1,6 +1,13 @@
 const crypto = require("crypto");
 
 const PRODUCTS = {
+  "collected-wall-green-cabbage": { name: "Green Cabbage Plate Needle Minder", unitAmount: 3200, needleMindersPerUnit: 1, limitedInventory: true },
+  "collected-wall-pink-cabbage": { name: "Pink Cabbage Plate Needle Minder", unitAmount: 3200, needleMindersPerUnit: 1, limitedInventory: true },
+  "collected-wall-rose-medallion": { name: "Rose Medallion Canton Plate Needle Minder", unitAmount: 3200, needleMindersPerUnit: 1, limitedInventory: true },
+  "collected-wall-bok-choy": { name: "Bok Choy Butterfly Plate Needle Minder", unitAmount: 3200, needleMindersPerUnit: 1, limitedInventory: true },
+  "collected-wall-oyster-plate": { name: "Oyster Plate Needle Minder", unitAmount: 3200, needleMindersPerUnit: 1, limitedInventory: true },
+  "collected-wall-tobacco-leaf": { name: "Tobacco Leaf Plate Needle Minder", unitAmount: 3200, needleMindersPerUnit: 1, limitedInventory: true },
+
   "exit-zero": { name: "Exit Zero Needle Minder", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
   "parlor-lantern-green": { name: "The Parlor — Chinoiserie Lantern — Green", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
   "parlor-lantern-navy": { name: "The Parlor — Chinoiserie Lantern — Navy", unitAmount: 2800, needleMindersPerUnit: 1, limitedInventory: true },
