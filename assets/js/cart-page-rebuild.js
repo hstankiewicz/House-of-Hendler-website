@@ -13,7 +13,10 @@
       return value && typeof value === "object" && !Array.isArray(value) ? value : {};
     } catch (_) { return {}; }
   }
-  function saveCart(cart) { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+  function saveCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.dispatchEvent(new Event("hoh:cart-updated"));
+  }
   function product(id) { return window.SITE_CONFIG?.products?.find(p => p.id === id) || null; }
   function money(value) { return `$${value.toFixed(2)}`; }
   function items(cart = loadCart()) {
@@ -43,7 +46,7 @@
       const capped = max !== null && item.quantity >= max;
       const disabled = busy || failed || max === null || capped;
       const label = capped ? (max === 0 ? " · Sold out" : " · Maximum available") : "";
-      return `<div class="cart-row"><div><div class="cart-name">${item.product.name}</div><div class="cart-price">${item.product.price} each${label}</div></div><div class="cart-qty"><button type="button" data-action="minus" data-id="${item.productId}" aria-label="Decrease quantity">−</button><strong>${item.quantity}</strong><button type="button" data-action="plus" data-id="${item.productId}" aria-label="Increase quantity"${disabled ? " disabled" : ""}>+</button></div><div class="cart-total">${money(line)}</div></div>`;
+      return `<div class="cart-row"><div><div class="cart-name">${item.product.name}</div><div class="cart-price">${item.product.price} each${label}</div><button type="button" class="cart-remove" data-action="remove" data-id="${item.productId}" aria-label="Remove ${item.product.name} from cart">Remove</button></div><div class="cart-qty"><button type="button" data-action="minus" data-id="${item.productId}" aria-label="Decrease quantity">−</button><strong>${item.quantity}</strong><button type="button" data-action="plus" data-id="${item.productId}" aria-label="Increase quantity"${disabled ? " disabled" : ""}>+</button></div><div class="cart-total">${money(line)}</div></div>`;
     }).join("");
     subtotalEl.textContent = `Subtotal ${money(subtotal)}`;
     button.disabled = busy || failed || !stock || current.some(item => {
@@ -119,7 +122,8 @@
       return;
     }
     const cart = loadCart(), qty = limits.quantity(cart[id]);
-    if (qty <= 1) delete cart[id];
+    if (control.dataset.action !== "minus" && control.dataset.action !== "remove") return;
+    if (control.dataset.action === "remove" || qty <= 1) delete cart[id];
     else cart[id] = qty - 1;
     saveCart(cart);
     notice = "";
@@ -135,6 +139,12 @@
       url.searchParams.delete("stock");
       history.replaceState({}, "", url.pathname + url.search + url.hash);
     }
+    const codeInput = document.getElementById("welcome-code");
+    const emailFields = document.getElementById("welcome-email-fields");
+    function syncWelcomeFields() {
+      if (emailFields) emailFields.hidden = !codeInput?.value.trim();
+    }
+    codeInput?.addEventListener("input", syncWelcomeFields);
     try {
       const previous = JSON.parse(sessionStorage.getItem("hoh-welcome-checkout") || "{}");
       if (previous.welcomeCode) {
@@ -143,6 +153,7 @@
         document.getElementById("house-list-discount").open=true;
       }
     } catch (_) {}
+    syncWelcomeFields();
     render();
     refresh();
     setInterval(() => { if (!document.hidden) refresh(); }, 60000);

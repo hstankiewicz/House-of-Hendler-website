@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="/favicon.png">
 <link rel="stylesheet" href="assets/css/style.css?v=scallop-logo-3">
 <style>
-.cart-page{background:var(--hoh-cream);min-height:68vh;padding:56px 24px 80px}.cart-shell{max-width:900px;margin:0 auto}.cart-panel{background:#fff;border:1px solid var(--hoh-gold-soft);padding:34px}.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid #e7e7e7}.cart-name{font-weight:700;color:var(--hoh-navy)}.cart-price{color:var(--hoh-ink-soft)}.cart-qty{display:flex;align-items:center;gap:10px}.cart-qty button{width:34px;height:34px;border:1px solid #cfd3d8;background:#fff;cursor:pointer;font:inherit}.cart-qty button:disabled{opacity:.45;cursor:not-allowed}.cart-total{font-weight:700;color:var(--hoh-navy);min-width:80px;text-align:right}.cart-footer{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:26px;flex-wrap:wrap}.cart-subtotal{font-size:18px;font-weight:700;color:var(--hoh-navy)}.cart-error{color:#9f1239;font-size:14px;margin-top:16px}.cart-note{font-size:13px;color:var(--hoh-ink-soft);margin-top:10px}@media(max-width:680px){.cart-row{grid-template-columns:1fr auto}.cart-total{grid-column:1/-1;text-align:left}.cart-panel{padding:24px}}
+.cart-page{background:var(--hoh-cream);min-height:68vh;padding:56px 24px 80px}.cart-shell{max-width:900px;margin:0 auto}.cart-panel{background:#fff;border:1px solid var(--hoh-gold-soft);padding:34px}.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid #e7e7e7}.cart-name{font-weight:700;color:var(--hoh-navy)}.cart-price{color:var(--hoh-ink-soft)}.cart-remove{display:inline-block;margin-top:6px;padding:3px 0;border:0;background:transparent;color:var(--hoh-navy);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.cart-remove:hover{color:#9f1239}.cart-remove:focus-visible{outline:2px solid var(--hoh-navy);outline-offset:3px}#welcome-email-fields[hidden]{display:none}#welcome-email-fields:not([hidden]){display:grid;gap:8px}.cart-qty{display:flex;align-items:center;gap:10px}.cart-qty button{width:34px;height:34px;border:1px solid #cfd3d8;background:#fff;cursor:pointer;font:inherit}.cart-qty button:disabled{opacity:.45;cursor:not-allowed}.cart-total{font-weight:700;color:var(--hoh-navy);min-width:80px;text-align:right}.cart-footer{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:26px;flex-wrap:wrap}.cart-subtotal{font-size:18px;font-weight:700;color:var(--hoh-navy)}.cart-error{color:#9f1239;font-size:14px;margin-top:16px}.cart-note{font-size:13px;color:var(--hoh-ink-soft);margin-top:10px}@media(max-width:680px){.cart-row{grid-template-columns:1fr auto}.cart-total{grid-column:1/-1;text-align:left}.cart-panel{padding:24px}}
 </style>
 <link rel="stylesheet" href="assets/css/shop-navigation.css">
 </head>
@@ -23,6 +23,7 @@
 <div class="shop-submenu"><button type="button" class="shop-category-toggle" aria-expanded="false">Needle Minders <span aria-hidden="true">›</span></button><div class="shop-collections" hidden><a href="palm-bunny.html">Palm Bunnies</a><a href="parlor.html">The Parlor</a><a href="collected-wall.html">The Collected Wall</a></div></div>
 <div class="shop-submenu"><button type="button" class="shop-category-toggle" aria-expanded="false">Thread Organization <span aria-hidden="true">›</span></button><div class="shop-collections" hidden><a href="stitching-accessories.html">Acrylic Thread Organizers</a></div></div>
 </div></div><a href="our-story.html">OUR STORY</a><a href="wholesale.html">WHOLESALE</a><a href="contact.html">CONTACT</a></nav>
+    <div class="header-icons"><a class="header-cart" href="cart.html" aria-label="Shopping bag" title="Shopping bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></a></div>
   </div></div>
 </header>
 <main class="cart-page">
@@ -32,12 +33,15 @@
       <h1>Your cart</h1>
       <div id="cart-items"></div>
       <details id="house-list-discount" style="margin-top:18px">
-        <summary style="color:var(--hoh-navy);cursor:pointer;font-weight:600">Have a House List welcome code?</summary>
+        <summary style="color:var(--hoh-navy);cursor:pointer;font-weight:600">Have a House List welcome code? (optional)</summary>
         <div style="display:grid;gap:8px;max-width:360px;margin-top:12px">
           <label for="welcome-code">Welcome code</label>
           <input id="welcome-code" type="text" maxlength="28" autocomplete="off" style="font:inherit;padding:10px;border:1px solid #cfd3d8;text-transform:uppercase">
-          <label for="welcome-email">Email you subscribed with</label>
-          <input id="welcome-email" type="email" autocomplete="email" maxlength="254" style="font:inherit;padding:10px;border:1px solid #cfd3d8">
+          <div id="welcome-email-fields" hidden>
+            <label for="welcome-email">Email for this welcome code</label>
+            <input id="welcome-email" type="email" autocomplete="email" maxlength="254" aria-describedby="welcome-email-note" style="font:inherit;padding:10px;border:1px solid #cfd3d8">
+            <p id="welcome-email-note" class="cart-note" style="margin:0">Use the email that received your personal code. This verifies your one-time discount.</p>
+          </div>
           <p class="cart-note">10% off your first eligible retail merchandise order. Shipping is not discounted.</p>
         </div>
       </details>
@@ -51,9 +55,9 @@
 </main>
 <footer class="site-footer"><div class="container"><div class="footer-bottom"><span>&copy; <span data-current-year></span> House of Hendler. All rights reserved.</span><div class="legal-links"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="contact.html">Contact Us</a></div></div></div></footer>
 <script src="assets/js/config.js?v=orderdesk-restock-20261219"></script>
-<script src="assets/js/main.js?v=20261009"></script>
+<script src="assets/js/main.js?v=cart-bag-20261230"></script>
 <script src="assets/js/cart-stock-limits.js?v=stock-cap-20261219"></script>
-<script src="assets/js/cart-page-rebuild.js?v=house-list-welcome-1"></script>
+<script src="assets/js/cart-page-rebuild.js?v=cart-remove-20261230"></script>
 <script src="assets/js/shop-navigation.js"></script>
 </body>
 </html>

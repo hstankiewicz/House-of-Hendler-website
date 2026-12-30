@@ -203,3 +203,52 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+/* Shopping bag quantity is local to this shopper; no inventory or checkout writes. */
+(() => {
+  const CART_KEY = "hoh-cart-rebuild";
+  function countItems() {
+    try {
+      const cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+      if (!cart || typeof cart !== "object" || Array.isArray(cart)) return 0;
+      const products = window.SITE_CONFIG?.products;
+      return Object.entries(cart).reduce((sum, [id, raw]) => {
+        if (Array.isArray(products) && !products.some(product => product.id === id)) return sum;
+        const qty = Math.min(99, Math.max(0, Math.floor(Number(raw) || 0)));
+        return sum + qty;
+      }, 0);
+    } catch (_) { return 0; }
+  }
+  function refreshBag() {
+    const bags = document.querySelectorAll(".header-cart");
+    if (!bags.length) return;
+    if (!document.querySelector("style[data-bag-count-style]")) {
+      const style = document.createElement("style");
+      style.setAttribute("data-bag-count-style", "");
+      style.textContent = `.header-cart{position:relative}.header-cart .bag-count{position:absolute;top:-5px;right:-9px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:20px;background:#f7a0b8;color:#102e50;font:700 11px/1 Arial,sans-serif;box-sizing:border-box;white-space:nowrap;pointer-events:none}.header-cart .bag-count[hidden]{display:none}`;
+      document.head.appendChild(style);
+    }
+    const count = countItems();
+    bags.forEach(bag => {
+      let badge = bag.querySelector(".bag-count");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "bag-count";
+        badge.setAttribute("aria-hidden", "true");
+        bag.appendChild(badge);
+      }
+      badge.hidden = count === 0;
+      badge.textContent = String(count);
+      const label = count ? `Shopping bag (${count} ${count === 1 ? "item" : "items"})` : "Shopping bag (empty)";
+      bag.setAttribute("aria-label", label);
+      bag.setAttribute("title", label);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", refreshBag);
+  window.addEventListener("pageshow", refreshBag);
+  window.addEventListener("hoh:cart-updated", refreshBag);
+  window.addEventListener("storage", event => {
+    if (event.key === CART_KEY || event.key === null) refreshBag();
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBag(); });
+})();
