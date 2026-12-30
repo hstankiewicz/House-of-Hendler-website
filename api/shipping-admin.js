@@ -71,7 +71,7 @@ function page(res,content,status=200){
 function hidden(n,v){return '<input type="hidden" name="'+n+'" value="'+esc(v)+'">'}
 function form(action,content){return '<form method="post" action="'+PATH+'">'+hidden('action',action)+content+'</form>'}
 function home(res,msg=''){
- return page(res,(msg?'<p>'+esc(msg)+'</p>':'')+'<p>Website and accepted Faire orders. Print Etsy labels in Etsy.</p>'+form('list','<button>Load recent orders</button>')+'<hr>'+form('select','<label>Order source<select name="channel"><option value="stripe-checkout">Website / Stripe checkout</option><option value="faire">Faire</option></select></label>'+field('id','Order API ID')+'<button>Open order</button>')+'<p><small>No label is purchased by loading an order or requesting a quote. Existing Pirate Ship labels must be checked before buying.</small></p><hr><h2>Inventory transition</h2>'+form('inventory-preflight','<button>Verify inventory cutover</button>')+'<p><small>One-time read-only comparison. Order Desk stays active.</small></p>'+form('inventory-final-prepare','<button>Prepare final inventory switch</button>')+'<p><small>Reconcile the corrected baseline once and verify Etsy and Faire can save the same stock quantity. No labels, charges, stock additions or Order Desk changes.</small></p>');
+ return page(res,(msg?'<p>'+esc(msg)+'</p>':'')+'<p>Website and accepted Faire orders. Print Etsy labels in Etsy.</p>'+form('list','<button>Load recent orders</button>')+'<hr>'+form('select','<label>Order source<select name="channel"><option value="stripe-checkout">Website / Stripe checkout</option><option value="faire">Faire</option></select></label>'+field('id','Order API ID')+'<button>Open order</button>')+'<p><small>No label is purchased by loading an order or requesting a quote. Existing Pirate Ship labels must be checked before buying.</small></p><hr><h2>Inventory transition</h2>'+form('inventory-preflight','<button>Verify inventory cutover</button>')+'<p><small>One-time read-only comparison. Order Desk stays active.</small></p>'+form('inventory-final-prepare','<button>Prepare final inventory switch</button>')+'<p><small>Reconcile the corrected baseline once and verify Etsy and Faire can save the same stock quantity. No labels, charges, stock additions or Order Desk changes.</small></p><hr><h2>Collected Wall</h2>'+form('collected-wall-preflight','<button>Verify six plate marketplace SKUs</button>')+'<p><small>Read-only. No listing, inventory, payment or delivery changes.</small></p>');
 }
 async function orderPage(res,o,flow,msg=''){
  const old=await flow.get(o),id=hidden('channel',o.channel)+hidden('id',o.orderId);
@@ -114,6 +114,10 @@ async function handler(req,res){
   }
   if(method==='GET')return home(res);
   if(method!=='POST')return res.status(405).end();
+  if(b.action==='collected-wall-preflight'){
+   const r=await require('../lib/collected-wall-preflight').check({command,env});
+   return page(res,'<h2>Collected Wall catalog verification</h2><pre style="white-space:pre-wrap">'+esc(JSON.stringify(r,null,2))+'</pre><p>No live stock or listing changes were made.</p><a href="'+PATH+'">Back</a>');
+  }
   if(b.action==='inventory-final-prepare'){
    const {report:r,proof}=await prepare({command,env});
    console.info('HOH_FINAL_PREPARE '+JSON.stringify({candidateReady:r.candidateReady,baselineOrders:r.baselineOrders,trackerUnits:r.trackerUnits,differences:r.differences,orderReview:r.orderReview,blockers:r.blockers,proof}));
