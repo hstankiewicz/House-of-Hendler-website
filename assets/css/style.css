@@ -800,6 +800,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   filter: brightness(1.07);
   mix-blend-mode: multiply;
 }
+@media (max-width: 980px) {
+  .brand-logo img[src$="header-scallop-logo.webp"] {
+    transform: scale(1.5);
+    transform-origin: left center;
+  }
+}
 .footer-brand img[src$="scallop-logo-light.png"] {
   width: auto;
   height: 94px;
