@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),A=require('node:assert/strict'),http=require('node:http'),S=require('../lib/wholesale-review-store');
-const {handlerFactory}=require('../api/wholesale-review');
+const {handlerFactory}=require('../lib/wholesale-review-http');
 test('HTTP browser flow: protected API, secure role cookies, encrypted account, checkout, tracker and fulfillment',async()=>{
  const stores=new Map(),server=http.createServer(),env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:S.BRANCH,HOH_WHOLESALE_REVIEW_ENABLED:'true',HOH_WHOLESALE_REVIEW_KEY:'review-test-key',HOH_WHOLESALE_CERT_KEY:'07'.repeat(32)};
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;env.LOCAL_ORIGIN=origin;
  server.on('request',handlerFactory({env,local:true,makeStore:ns=>{if(!stores.has(ns))stores.set(ns,S.memory());return stores.get(ns)}}));
  let cookies={};
  async function call(action,extra={},opts={}){
-  const r=await fetch(origin+'/api/wholesale-review',{method:'POST',headers:{origin:opts.origin||origin,'Content-Type':'application/json','x-hoh-review-key':opts.key||env.HOH_WHOLESALE_REVIEW_KEY,cookie:Object.entries(cookies).map(([k,v])=>k+'='+v).join('; ')},body:JSON.stringify({action,...extra})});
+  const r=await fetch(origin+'/api/order-confirmation?wholesale_review=1',{method:'POST',headers:{origin:opts.origin||origin,'Content-Type':'application/json','x-hoh-review-key':opts.key||env.HOH_WHOLESALE_REVIEW_KEY,cookie:Object.entries(cookies).map(([k,v])=>k+'='+v).join('; ')},body:JSON.stringify({action,...extra})});
   for(const co of r.headers.getSetCookie()) {const [k,v]=co.split(';')[0].split('=');cookies[k]=v;A.match(co,/HttpOnly/);A.match(co,/SameSite=Strict/);}
   const b=await r.json();return {status:r.status,data:b.data||b};
  }

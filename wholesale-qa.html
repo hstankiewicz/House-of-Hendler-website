@@ -12,7 +12,7 @@
 </main><footer>House of Hendler · Private testing only</footer>
 <script>
 'use strict';let key='',running=false,accountId='',lastTotal=0;const $=x=>document.getElementById(x),dest={line1:'100 Test Street',city:'Philadelphia',state:'PA',postal_code:'19147',country:'US'},items=['green','blue','collected-wall-green-cabbage'].map(productId=>({productId,quantity:6}));const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
-async function call(action,extra={}){let r=await fetch('/api/wholesale-review',{method:'POST',headers:{'Content-Type':'application/json','x-hoh-review-key':key},body:JSON.stringify({action,...extra})});let b=await r.json();if(!r.ok)throw Error(b.error||'Review request failed');return b.data||b;}
+async function call(action,extra={}){let r=await fetch('/api/order-confirmation?wholesale_review=1',{method:'POST',headers:{'Content-Type':'application/json','x-hoh-review-key':key},body:JSON.stringify({action,...extra})});let b=await r.json();if(!r.ok)throw Error(b.error||'Review request failed');return b.data||b;}
 function step(t){const li=document.createElement('li');li.className='success';li.textContent='✓ '+t;$('steps').append(li);}
 function status(t,bad=false){$('result').textContent=t;$('result').className=bad?'bad':'muted';}
 async function boot(){await call('bootstrap');$('unlock').classList.add('hide');$('workspace').classList.remove('hide');$('steps').replaceChildren();$('stock').replaceChildren();for(const id of ['orders','notifications'])$(id).textContent='—';$('total').textContent='No test order yet.';$('decline').disabled=true;$('run').disabled=false;accountId='';status('Ready. This session has a new fictional stock ledger.');}
