@@ -59,6 +59,7 @@ module.exports = async function handler(req, res) {
   // Private branch-only QA uses this route to stay within the hosting plan's function limit.
   // All other requests use the original retail confirmation handler unchanged.
   if (req.query?.wholesale_review === '1') return require('../lib/wholesale-review-http')(req, res);
+  if (req.query?.wholesale_account === '1') return require('../lib/wholesale-account-http')(req, res);
   const corsAllowed = applyCors(req, res);
   if (req.method === "OPTIONS") {
     if (!corsAllowed) return res.status(403).end();

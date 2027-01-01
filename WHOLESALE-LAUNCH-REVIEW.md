@@ -68,3 +68,62 @@ by the preview test UI. The original design preview is unchanged.
   use real payments, or modify existing inventory during preview QA.
 
 Deployed walkthrough: the private preview uses the existing order-confirmation route only when the explicit review query is present, avoiding a paid hosting upgrade. On review storage, one test payment ($272.95; $264 merchandise plus $8.95 fictional shipping) created one tracker and one fulfillment row. A separate declined/expired attempt released held stock without an extra sale. No live service writes.
+
+## January 1 — follow-up staged engineering and regression tests
+
+Owner approved release only after the complete workflow is working, with no
+existing stock changes during testing. Owner does not yet know wholesale
+packed carton dimensions and weights. Do not estimate or reuse a retail
+weight formula as a real wholesale rate.
+
+New staged work (not enabled and not published):
+- Encrypted durable retailer account store, one-time email sign-in, owner-only
+  approval/decline, CSRF/origin checks, separate secure role sessions, and
+  Resend mail adapter with durable idempotent retry. A private account page and
+  guarded HTTP entry point reuse the existing serverless function. Production
+  is disabled. The tests inject a memory store and fake delivery; no real
+  account, email or certificate was created. Live account/order/certificate
+  integration still needs a review and finish; do not enable the account route
+  in isolation. The one-record encrypted store has a bounded size and must be
+  migrated safely before reaching its limit.
+- Pure hold-aware marketplace planning and readback checks. It keeps paused
+  Etsy plates out, preserves the Faire last-unit restriction, detects external
+  count drift, disallows physical restock in this transition, and allows a
+  verified hold release only when supported by prior and current stock
+  projections. The production marketplace writer is unchanged and this helper
+  cannot make a provider write. Real coordination of reserve / atomic ledger /
+  provider readback / authorization / release across existing retail and
+  wholesale writers remains a release gate.
+- Exact-cart measured packing profile validation. Unknown or stale measurements
+  stop the quote; an identical piece count with a different SKU mix is not a
+  valid measurement. No EasyPost API call or label purchase.
+- Read-only tracker export contract uses one Stripe payment/ SKU identity per
+  sales line, distributes shipping and tax exactly once, and blocks duplicate,
+  partial and test records. The real spreadsheet's Sales Log header includes
+  Reconciliation Key and Duplicate Check, but the existing AB2 and AC2 show
+  #REF! in the live read. Shipping Queue has a Stripe Payment ID field. No
+  cells were written. Existing reconciliation automation must remain the sole
+  writer; resolve formula errors and verify source identities before automatic
+  import. Never use the test export against the real tracker.
+- Focused regression: 36/36 wholesale and Etsy-plate-pause tests pass.
+  Broader repo test run before new changes exposed five legacy suite issues
+  (retired Etsy live probe, retired inventory shadow ledger, Order Desk era
+  assumptions, and old storefront fixture). With full storefront JS and new
+  tests, those five categories still need revision/verification. Do not treat
+  the targeted test pass as a complete production regression pass.
+
+Release still blocked:
+1. Measured shipping profiles for representative carts (and a manual
+   measured-quote workflow for unmatched carts), actual EasyPost TEST
+   credentials and quote/sandbox tests. Do not buy a live label.
+2. Real Stripe sandbox manual authorization/capture and signed callback
+   connected to the new account route; live tax and webhook/checkout wiring.
+3. Finish real certificate and catalog permissions, owner sign-in and Resend
+   sender setup, deliverability verification and production security review.
+4. Hold-aware marketplace writer integration with the live shared stock ledger;
+   real read-only snapshot/reconciliation plus isolated provider write/readback
+   and concurrency proof with no production stock mutation.
+5. Tracker formula errors, one-writer accounting import, shipping dashboard
+   identity mapping, and broad regression suite.
+6. A staged production build, release smoke tests, and verified rollback plan.
+   Do not merge/promote while any gate is open.
