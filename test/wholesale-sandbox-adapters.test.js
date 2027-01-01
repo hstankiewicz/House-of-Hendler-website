@@ -1,0 +1,41 @@
+'use strict';
+const test=require('node:test'),A=require('node:assert/strict'),W=require('../lib/wholesale-checkout-plan'),S=require('../lib/wholesale-review-store'),{createSandboxAdapters,packageFor}=require('../lib/wholesale-sandbox-adapters');
+const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:S.BRANCH,HOH_WHOLESALE_REVIEW_ENABLED:'true',VERCEL_URL:'sample.vercel.app',HOH_WHOLESALE_STRIPE_TEST_KEY:'rk_test_fixture',HOH_WHOLESALE_EASYPOST_TEST_KEY:'EZTKfixture'};
+const shipTo={line1:'100 Test Street',city:'Philadelphia',state:'PA',postal_code:'19147',country:'US'},from={street1:'1 Test Street',city:'Philadelphia',state:'PA',zip:'19147',country:'US'};
+const items=[{productId:'green',quantity:18}],account={id:'sample',email:'buyer@example.com',business:'Sample Shop',name:'Sample Buyer',status:'approved',emailVerified:true,hasPaidWholesaleOrder:false,resaleCertificateVerified:true,stripeCustomerId:'cus_test_fixture'};
+const profiles=[{verified:true,maxPieces:18,length:10,width:8,height:4,weight:32}],taxDecision={verified:true,retailerId:account.id,addressKey:W.addressKey(shipTo),treatment:'exempt'};
+const plan=W.makePlan({account,items,shipTo,taxDecision,requestId:'test',quote:{verified:true,retailerId:account.id,addressKey:W.addressKey(shipTo),cartKey:W.cartKey(W.normalizeCart(items)),amountCents:895,expiresAt:Date.now()+600000}});
+const mockResponse=obj=>({ok:true,json:async()=>obj});
+test('sandbox adapter refuses production keys, missing measured profile and non-preview domain',()=>{
+ A.throws(()=>createSandboxAdapters({env:{...env,VERCEL_ENV:'production'},returnOrigin:'https://sample.vercel.app'}),/REVIEW_DISABLED/);
+ A.throws(()=>createSandboxAdapters({env:{...env,HOH_WHOLESALE_STRIPE_TEST_KEY:'sk_live_fixture'},returnOrigin:'https://sample.vercel.app'}),/SANDBOX_CREDENTIALS_REQUIRED/);
+ A.throws(()=>createSandboxAdapters({env,returnOrigin:'https://houseofhendler.com'}),/PREVIEW_RETURN_ORIGIN_REQUIRED/);
+ A.throws(()=>packageFor(plan.lines,[]),/PACKING_PROFILE_REQUIRED/);
+});
+test('provider contract: test tax registration, verified package rate, manual capture, authoritative reads and capture idempotency',async()=>{
+ let captured=false,requests=[];
+ const session={id:'cs_test_fixture',livemode:false,customer:account.stripeCustomerId,metadata:W.checkoutMetadata(plan),status:'complete',amount_total:26095,payment_intent:'pi_test_fixture'};
+ const fetchImpl=async(url,opt)=>{requests.push({url,method:opt.method,body:opt.body,headers:opt.headers});
+  if(url.endsWith('/tax/settings'))return mockResponse({status:'active',livemode:false});
+  if(url.includes('/tax/registrations?'))return mockResponse({data:[{country:'US',country_options:{us:{state:'PA'}},status:'active'}],has_more:false});
+  if(url.endsWith('/customers'))return mockResponse({id:account.stripeCustomerId,livemode:false,tax_exempt:'exempt'});
+  if(url.endsWith('/v2/shipments'))return mockResponse({id:'shp_testfixture',mode:'test',rates:[{id:'rate_qa',mode:'test',carrier:'USPS',service:'GroundAdvantage',currency:'USD',rate:'8.95'},{id:'rate_q2',mode:'test',carrier:'USPS',service:'Priority',currency:'USD',rate:'10.40'}]});
+  if(url.endsWith('/checkout/sessions')&&opt.method==='POST')return mockResponse(session);
+  if(url.endsWith('/checkout/sessions/cs_test_fixture'))return mockResponse(session);
+  if(url.includes('/line_items?'))return mockResponse({data:[{description:'Palm Bunny Green',quantity:18,amount_subtotal:25200}],has_more:false});
+  if(url.endsWith('/payment_intents/pi_test_fixture'))return mockResponse({id:'pi_test_fixture',livemode:false,amount:26095,amount_received:captured?26095:0,amount_capturable:captured?0:26095,currency:'usd',status:captured?'succeeded':'requires_capture'});
+  if(url.endsWith('/capture')){captured=true;return mockResponse({id:'pi_test_fixture',livemode:false,status:'succeeded',amount_received:26095});}
+  throw Error('Unexpected provider request');
+ };
+ const p=createSandboxAdapters({env,fetchImpl,profiles,from,returnOrigin:'https://sample.vercel.app'});
+ A.equal(await p.customerFor({account,destination:shipTo,taxDecision,requestId:'test'}),account.stripeCustomerId);
+ A.equal((await p.shippingQuote({lines:plan.lines,dest:shipTo})).amountCents,895);
+ A.equal((await p.createCheckout({plan})).id,'cs_test_fixture');
+ const create=requests.find(x=>x.url.endsWith('/checkout/sessions'));
+ A.equal(create.body.get('payment_intent_data[capture_method]'),'manual');A.ok(create.headers['Idempotency-Key']);
+ await A.rejects(p.capture('cs_test_fixture',1),/CAPTURE_MISMATCH/);
+ A.equal((await p.capture('cs_test_fixture',26095)).status,'captured');
+ A.equal((await p.capture('cs_test_fixture',26095)).status,'already-captured');
+ A.equal(requests.filter(x=>x.url.endsWith('/capture')).length,1);
+ A.ok(!requests.some(x=>x.url.includes('/buy')));
+});

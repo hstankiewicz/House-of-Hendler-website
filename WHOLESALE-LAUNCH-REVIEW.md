@@ -18,3 +18,51 @@ The existing review page remains an interactive demo only. This branch adds a se
 4. Shipping: measure actual larger packed cartons and weights, obtain verified EasyPost quote for cart and address; do not use sample $12 or existing retail parcel dimensions. Enforce quote expiry and fix destination before payment (the hosted test allows address changes, so use a checkout flow that binds the quote before charging). Test remote destinations and label generation without buying a production label.
 5. Three-channel inventory: existing production writer preserves Etsy plate pause and projects paid shared stock, but ignores active holds in marketplace writes. Add coordinated hold-aware availability, reconcile Etsy/Faire commitments immediately before reserve, verify provider writes, retry failures, and stop checkout when reconciliation fails. Test concurrent retail, wholesale, Etsy and Faire orders, expired holds, duplicate and out-of-order events, sold-out products, SKU variants, and rollback using isolated adapters. No cross-market atomicity promise; design fail-closed reconciliation and alert owner on conflict. Do not publish or alter live stock balances for QA. Ensure paid wholesale orders also feed the Business Tracker and shipping workflow without duplicate imports.
 6. Non-production deployment: configure isolated datastore, sandbox Stripe keys and signature secret, test-only webhook and provider adapters without copying production credentials or enabling real fulfillment. Confirm release settings and production environment separately; smoke-test read-only production data, obtain owner go/no-go approval before merge/promotion. Once approved, enable only after provider configuration, security review and controlled rollback/monitoring plan.
+
+## January 1, 2027 — isolated workflow implementation
+
+Added a private preview-only HTTP workflow, secure one-time email tokens and opaque
+role-separated session cookies, encrypted sample certificate and mail outbox,
+approval and destination-specific test tax decisions, authenticated catalog,
+address/cart-bound quote, server-side price/minimum checks, coordinated stock
+reservation, pre-capture address/tax/stock validation, stock reconciliation,
+verified provider callback handling, one-record-per-payment test tracker and
+fulfillment queue, and shipment confirmation. All test records use a fictional
+namespace with a 24-hour expiry, not the live shared inventory or ledger. The
+review HTTP route is disabled outside the specified Vercel preview branch, even
+if accidentally deployed with production code. Access requires a separate
+preview-only key. The UI uses synthetic email addresses, virtual test card
+outcomes, and fake parcel measurements; it does not accept real cards or send
+emails. (The prior actual Stripe sandbox hosted checkout was a separate test.)
+
+New test suite: wholesale-review-flow, wholesale-review-http,
+wholesale-webhook, wholesale-sandbox-adapters. Combined with the checkout-plan
+and Etsy-pause regression tests: 22 passing tests. The mock adapter exercises
+shipping rate/address mismatch, tax-exempt and taxable fixtures, declined,
+expired and duplicate callbacks, competing sales, stock held across active
+channels, tracker record, and order/shipping notices. The actual Stripe/EasyPost
+sandbox adapter has been staged and exercised with controlled HTTP responses;
+it requires *separate* provider test credentials plus measured pack profiles
+before it can be exercised against those external providers. It is not loaded
+by the preview test UI. The original design preview is unchanged.
+
+### Still not release-ready
+- Production sign-in mail and verified owner identity, provider webhook
+  binding, persistent real account store and encryption keys, and certificate
+  review policy must be configured with the owner's authorization. The QA
+  inbox is not the production mail service.
+- Actual shipping profiles (packed dimensions/weight for opening/reorder/
+  larger cartons), EasyPost test key and Stripe restricted sandbox test key
+  are not available to this preview branch. Connect test credentials without
+  copying a production key; test real provider quotes and manual authorization/
+  capture/cancellation. Check live tax registrations in read-only mode.
+- The production shared ledger and Etsy/Faire writebacks remain untouched.
+  Production checkout integration must coordinate all writers, reconcile
+  inbound orders, publish temporary availability reservations on active
+  listings only, verify readback and fail closed on conflicts; no guarantee
+  of atomic cross-platform transactions. The isolated reference workflow tests
+  the policy, not the actual provider round trip. Do not change listing status.
+- Connect the real existing Business Tracker and EasyPost fulfillment only
+  after validating idempotent live-source mapping, verified owner approval,
+  and the release/rollback checklist. Do not send real emails, buy labels,
+  use real payments, or modify existing inventory during preview QA.
