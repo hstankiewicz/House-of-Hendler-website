@@ -37,7 +37,7 @@ emails. (The prior actual Stripe sandbox hosted checkout was a separate test.)
 
 New test suite: wholesale-review-flow, wholesale-review-http,
 wholesale-webhook, wholesale-sandbox-adapters. Combined with the checkout-plan
-and Etsy-pause regression tests: 22 passing tests. The mock adapter exercises
+and Etsy-pause regression tests: 23 passing tests. The mock adapter exercises
 shipping rate/address mismatch, tax-exempt and taxable fixtures, declined,
 expired and duplicate callbacks, competing sales, stock held across active
 channels, tracker record, and order/shipping notices. The actual Stripe/EasyPost
@@ -66,3 +66,5 @@ by the preview test UI. The original design preview is unchanged.
   after validating idempotent live-source mapping, verified owner approval,
   and the release/rollback checklist. Do not send real emails, buy labels,
   use real payments, or modify existing inventory during preview QA.
+
+Deployed walkthrough: the private preview uses the existing order-confirmation route only when the explicit review query is present, avoiding a paid hosting upgrade. On review storage, one test payment ($272.95; $264 merchandise plus $8.95 fictional shipping) created one tracker and one fulfillment row. A separate declined/expired attempt released held stock without an extra sale. No live service writes.

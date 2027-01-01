@@ -102,3 +102,12 @@ test('review datastore forbids live branch and arbitrary namespaces',async()=>{
  A.throws(()=>Store.redis({VERCEL_ENV:'production',HOH_WHOLESALE_REVIEW_ENABLED:'true'},'abc'),/REVIEW_DISABLED/);
  A.throws(()=>Store.redis({VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:Store.BRANCH,HOH_WHOLESALE_REVIEW_ENABLED:'true'},'hoh:inventory:replacement:v2:live'),/REVIEW_STORE_NOT_CONFIGURED/);
 });
+
+test('simultaneous wholesale checkouts compete for one shared reservation atomically',async()=>{
+ const {create,order,state}=setup(),{buyer}=await create();
+ const results=await Promise.allSettled([order(buyer,[{productId:'green',quantity:18}],'parallel_a'),order(buyer,[{productId:'green',quantity:18}],'parallel_b')]);
+ A.equal(results.filter(x=>x.status==='fulfilled').length,1);
+ const snapshot=await state();A.equal(snapshot.inventory.stock.green,30);A.equal(snapshot.marketplaces.website.green,12);
+ A.equal(snapshot.marketplaces.etsy['HOH-BUN-GRN-01'],12);A.equal(snapshot.marketplaces.faire['HOH-BUN-GRN-01'],12);
+ A.equal(Object.keys(snapshot.inventory.holds).length,1);
+});
