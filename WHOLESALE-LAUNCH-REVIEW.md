@@ -127,3 +127,43 @@ Release still blocked:
    identity mapping, and broad regression suite.
 6. A staged production build, release smoke tests, and verified rollback plan.
    Do not merge/promote while any gate is open.
+
+## January 1 — owner-supplied packaging measurements
+
+Supersedes the earlier note about unknown dimensions for ordinary needle
+minder wholesale orders. The private review adapter now has an explicit
+owner-measured estimate mode, separate from existing fixtures and exact-cart
+sealed measurements. It is not wired into the public checkout.
+
+- All recorded product weights include backing card and plastic sleeve:
+  Palm Bunny and curio 0.7 oz, lantern and pagoda frame 0.6 oz, lamp 0.8 oz,
+  Exit Zero and thread organizer 1.1 oz, each Collected Wall design 1.7 oz.
+  Bamboo Chair is sold out per owner; its weight is not known, and this
+  change does not modify its inventory or availability.
+- Small pink and small branded mailers are 7 x 5 inches (0.1 and 0.2 oz
+  empty respectively), hold six; not used for normal wholesale minimums.
+  Large branded mailer: 10 x 8 x 2 inches packed, 0.6 oz empty, capacity 24
+  packaged needle minders. Allow 0.3 oz tissue once per large mailer, even
+  when owner cuts it down; do not add this for small mailers.
+- 25–42 needle minders: estimate in two mailers in a USPS medium top-loading
+  flat-rate box. Owner measured the sealed 42-piece shipment at 69.3 oz,
+  11.25 x 8.75 x 6.75 inches, and confirmed it closes normally. The 10 oz
+  packaging allowance for this configuration is a rounded estimate based
+  on that shipment (not an independently weighed empty box). Quote carrier
+  package MediumFlatRateBox, not custom dimensions, and allow only USPS
+  Priority. Do not use a Ground Advantage label with carrier flat-rate
+  packaging. Confirm correct box, fit and sealed weight before fulfillment.
+- Thread organizers only verified individually in large pink or branded
+  bubble mailers. Mixed or multiple organizers, unweighed SKUs and orders
+  above 42 pieces require a manual packed quote. Never silently guess.
+- Estimates round weight up to whole ounces; verify actual package dimensions
+  and sealed weight before purchase. Requote before charging if the actual
+  package needs a different rate. No carrier quote amount is hardcoded.
+
+Five additional tests cover measured weight mapping, tissue allowance,
+capacity boundaries, organizer/manual exceptions and the mocked carrier
+contract (including a rejected cheaper Ground rate for the flat-rate box).
+No real carrier request, label purchase, stock or spreadsheet mutation.
+Provider sandbox credentials and actual quote/capture/submission testing
+are still required; production release remains blocked by the previously
+listed gates.
